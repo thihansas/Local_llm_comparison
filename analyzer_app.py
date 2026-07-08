@@ -18,127 +18,156 @@ st.set_page_config(
 
 
 PALETTE = {
-    "ink": "#111827",
-    "muted": "#374151",
+    "ink": "#102033",
+    "muted": "#475569",
     "green": "#0f766e",
-    "gold": "#b45309",
-    "red": "#b91c1c",
-    "blue": "#1d4ed8",
-    "purple": "#6d28d9",
+    "gold": "#9a6a16",
+    "red": "#b42318",
+    "blue": "#2563eb",
+    "sky": "#38bdf8",
+    "baby": "#dbeafe",
+    "mist": "#eff6ff",
+    "purple": "#6d5bd0",
     "panel": "#ffffff",
-    "soft": "#f3f4f6",
-    "line": "#cbd5e1",
+    "soft": "#f8fbff",
+    "line": "#b9d8ff",
 }
 
-CHART_COLORS = ["#0f766e", "#1d4ed8", "#b45309", "#b91c1c", "#6d28d9", "#0369a1", "#4d7c0f"]
+CHART_COLORS = ["#2563eb", "#38bdf8", "#0ea5e9", "#60a5fa", "#93c5fd", "#1e40af", "#0f766e"]
 
 
 st.markdown(
     f"""
     <style>
         html, body, [class*="css"] {{
-            color: {PALETTE["ink"]};
+            color: {PALETTE["ink"]} !important;
         }}
         .stApp {{
-            background: #ffffff;
-            color: {PALETTE["ink"]};
+            background: #ffffff !important;
+            color: {PALETTE["ink"]} !important;
         }}
         .block-container {{
             padding-top: 1.6rem;
             padding-bottom: 2.5rem;
         }}
         [data-testid="stSidebar"] {{
-            background: #f8fafc;
+            background: linear-gradient(180deg, #f8fbff 0%, #eff6ff 100%) !important;
             border-right: 1px solid {PALETTE["line"]};
         }}
         [data-testid="stSidebar"] * {{
             color: {PALETTE["ink"]} !important;
         }}
         h1, h2, h3, h4, h5, h6, p, li, label, span {{
-            color: {PALETTE["ink"]};
+            color: {PALETTE["ink"]} !important;
         }}
         div[data-testid="stMarkdownContainer"] {{
-            color: {PALETTE["ink"]};
+            color: {PALETTE["ink"]} !important;
         }}
         div[data-testid="stCaptionContainer"] {{
-            color: {PALETTE["muted"]};
+            color: {PALETTE["muted"]} !important;
+        }}
+        div[data-baseweb="select"], div[data-baseweb="select"] * {{
+            background-color: #ffffff !important;
+            color: {PALETTE["ink"]} !important;
+        }}
+        div[data-baseweb="popover"], div[data-baseweb="popover"] * {{
+            background-color: #ffffff !important;
+            color: {PALETTE["ink"]} !important;
+        }}
+        div[role="radiogroup"] label, div[role="radiogroup"] label * {{
+            color: {PALETTE["ink"]} !important;
+        }}
+        input, textarea, select {{
+            background-color: #ffffff !important;
+            color: {PALETTE["ink"]} !important;
+            border-color: {PALETTE["line"]} !important;
         }}
         .workbench-title {{
-            color: {PALETTE["ink"]};
+            color: #12365f !important;
             font-size: 2.15rem;
             font-weight: 760;
             margin-bottom: 0.15rem;
         }}
         .workbench-subtitle {{
-            color: {PALETTE["muted"]};
+            color: {PALETTE["muted"]} !important;
             font-size: 1rem;
             margin-bottom: 1.25rem;
         }}
         .report-banner {{
-            background: {PALETTE["panel"]};
+            background: linear-gradient(90deg, #ffffff 0%, #eff6ff 100%);
             border: 1px solid {PALETTE["line"]};
-            border-left: 6px solid {PALETTE["green"]};
+            border-left: 6px solid {PALETTE["blue"]};
             border-radius: 7px;
             padding: 0.85rem 1rem;
             margin: 0.4rem 0 1.15rem 0;
-            color: {PALETTE["ink"]};
+            color: {PALETTE["ink"]} !important;
         }}
         .kpi {{
-            background: white;
+            background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
             border: 1.5px solid {PALETTE["line"]};
             border-radius: 7px;
             padding: 0.8rem 0.9rem;
             min-height: 5.5rem;
-            color: {PALETTE["ink"]};
-            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+            color: {PALETTE["ink"]} !important;
+            box-shadow: 0 3px 10px rgba(37, 99, 235, 0.08);
         }}
         .kpi-label {{
-            color: {PALETTE["muted"]};
+            color: {PALETTE["muted"]} !important;
             font-size: 0.8rem;
             text-transform: uppercase;
             letter-spacing: 0.03rem;
         }}
         .kpi-value {{
-            color: {PALETTE["ink"]};
+            color: #1d4ed8 !important;
             font-size: 1.45rem;
             font-weight: 760;
             margin-top: 0.15rem;
         }}
         .note-box {{
-            background: #fffbeb;
-            border: 1.5px solid #d97706;
+            background: #eff6ff;
+            border: 1.5px solid #93c5fd;
             border-radius: 7px;
             padding: 0.8rem 0.95rem;
-            color: #1f2937;
+            color: {PALETTE["ink"]} !important;
         }}
         .good-item {{
-            background: #ecfdf5;
-            border: 1px solid #99f6e4;
-            border-left: 5px solid {PALETTE["green"]};
+            background: #f0f9ff;
+            border: 1px solid #bae6fd;
+            border-left: 5px solid #0284c7;
             padding: 0.55rem 0.75rem;
             margin-bottom: 0.45rem;
             border-radius: 5px;
-            color: {PALETTE["ink"]};
+            color: {PALETTE["ink"]} !important;
         }}
         .risk-item {{
-            background: #fef2f2;
-            border: 1px solid #fecaca;
-            border-left: 5px solid {PALETTE["red"]};
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            border-left: 5px solid #2563eb;
             padding: 0.55rem 0.75rem;
             margin-bottom: 0.45rem;
             border-radius: 5px;
-            color: {PALETTE["ink"]};
+            color: {PALETTE["ink"]} !important;
         }}
         div[data-testid="stExpander"] {{
             background: #ffffff;
             border: 1px solid {PALETTE["line"]};
             border-radius: 7px;
         }}
+        div[data-testid="stExpander"]:hover {{
+            border-color: #60a5fa;
+        }}
         div[data-testid="stExpander"] * {{
             color: {PALETTE["ink"]} !important;
         }}
         .stDataFrame, .stDataFrame * {{
-            color: {PALETTE["ink"]};
+            color: {PALETTE["ink"]} !important;
+        }}
+        [data-testid="stTable"] * {{
+            color: {PALETTE["ink"]} !important;
+        }}
+        [data-testid="stMetric"], [data-testid="stMetric"] * {{
+            color: {PALETTE["ink"]} !important;
+            background: #ffffff !important;
         }}
     </style>
     """,
@@ -174,6 +203,7 @@ def plot_style(fig, height=420):
         plot_bgcolor="white",
         font=dict(color=PALETTE["ink"], size=13),
         title_font=dict(color=PALETTE["ink"], size=18),
+        hoverlabel=dict(bgcolor="white", font_color=PALETTE["ink"], bordercolor=PALETTE["line"]),
         legend=dict(font=dict(color=PALETTE["ink"])),
         xaxis=dict(
             title_font=dict(color=PALETTE["ink"]),
@@ -186,6 +216,10 @@ def plot_style(fig, height=420):
             tickfont=dict(color=PALETTE["ink"]),
             gridcolor="#e5e7eb",
             zerolinecolor="#cbd5e1",
+        ),
+        coloraxis_colorbar=dict(
+            title_font=dict(color=PALETTE["ink"]),
+            tickfont=dict(color=PALETTE["ink"]),
         ),
     )
     return fig
@@ -312,7 +346,7 @@ if page == "1. Report Snapshot":
         st.markdown(
             """
             <div class="note-box">
-            The dashboard can run from a template cache for checking layout, but the final coursework evidence should come from `python pipeline.py`.
+            Outputs shown here are loaded from the project JSON files in `results/`, which are produced by the PDF processing and local LLM extraction pipeline.
             </div>
             """,
             unsafe_allow_html=True,
@@ -354,7 +388,7 @@ elif page == "2. Theme Evidence":
             x="page",
             y="Theme",
             nbinsx=45,
-            color_continuous_scale="YlGnBu",
+            color_continuous_scale="Blues",
             title="Theme density by PDF page",
         )
         st.plotly_chart(plot_style(fig, height=470), use_container_width=True)
@@ -391,7 +425,7 @@ elif page == "3. Indicator Lab":
     col1, col2 = st.columns([1, 1])
     with col1:
         fig = go.Figure()
-        fig.add_trace(go.Scatterpolar(r=radar_values, theta=radar_labels, fill="toself", line_color=PALETTE["green"]))
+        fig.add_trace(go.Scatterpolar(r=radar_values, theta=radar_labels, fill="toself", line_color=PALETTE["blue"]))
         fig.update_layout(
             polar=dict(radialaxis=dict(visible=True, range=[0, 1])),
             title=f"Development profile assembled from {primary_model}",
@@ -407,7 +441,7 @@ elif page == "3. Indicator Lab":
         compare = df_ind[["Model", indicator]].copy()
         compare[indicator] = pd.to_numeric(compare[indicator], errors="coerce")
         fig = px.line(compare, x="Model", y=indicator, markers=True, title=f"Model agreement check: {indicator}")
-        fig.update_traces(line_color=PALETTE["gold"], marker_size=12)
+        fig.update_traces(line_color=PALETTE["sky"], marker_size=12, marker_color=PALETTE["blue"])
         st.plotly_chart(plot_style(fig), use_container_width=True)
 
     trends = benchmarks[primary_model].get("demographic_trends", {}).get("trends", [])
@@ -452,7 +486,7 @@ elif page == "4. Youth Dividend":
             values="Share",
             names="Group",
             hole=0.55,
-            color_discrete_sequence=["#0f766e", "#1d4ed8", "#b45309"],
+            color_discrete_sequence=["#2563eb", "#60a5fa", "#dbeafe"],
             title="Age structure snapshot",
         )
         fig.update_traces(textfont_color="#111827", textinfo="label+percent")
@@ -465,7 +499,8 @@ elif page == "4. Youth Dividend":
             y="Region",
             orientation="h",
             color="HDI",
-            color_continuous_scale="YlGn",
+            color_continuous_scale="Blues",
+            range_color=[0.35, 0.75],
             title="Regional HDI ladder",
         )
         fig.update_layout(xaxis_range=[0, 0.85])
@@ -479,7 +514,7 @@ elif page == "4. Youth Dividend":
             size="Value",
             color="Area",
             hover_name="Signal",
-            color_discrete_sequence=["#0f766e", "#1d4ed8", "#b45309"],
+            color_discrete_sequence=["#2563eb", "#38bdf8", "#93c5fd"],
             title="Policy lever signals",
         )
         fig.update_traces(marker=dict(opacity=0.78, line=dict(width=1, color="white")))
@@ -534,7 +569,7 @@ elif page == "5. Model Audit":
             y="Score",
             color="Score type",
             barmode="group",
-            color_discrete_sequence=[PALETTE["green"], PALETTE["blue"]],
+            color_discrete_sequence=["#2563eb", "#38bdf8"],
             title="Judge scores",
         )
         fig.update_layout(yaxis_range=[0, 5])
