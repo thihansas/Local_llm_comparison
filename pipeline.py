@@ -34,6 +34,7 @@ def vector_cache_matches(path, source_hash, embedding_model):
             data.get("model_name") == embedding_model
             and metadata.get("source_hash") == source_hash
             and metadata.get("source_pdf") == os.path.basename(PDF_PATH)
+            and metadata.get("chunk_count") == len(data.get("db", []))
         )
     except Exception:
         return False

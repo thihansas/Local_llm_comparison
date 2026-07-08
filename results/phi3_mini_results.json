@@ -1,34 +1,29 @@
 {
     "model_name": "phi3:mini",
-    "key_results": "- The UNDP BiH reports emphasize a comprehensive approach towards human development that extends beyond mere economic growth and poverty alleviation to include political, cultural, social, and environmental factors. These aspects are interconnected with education, healthcare accessibility, local governance quality, employment opportunities, gender equality, minority rights protection, disability inclusion, democratic participation, media freedom, transparency in public administration, rule of law adherence, accountable institutions for human development outcomes.\n- The reports highlight the importance of equitable and sustainable economic growth that ensures equal access to opportunities across all societal segments while addressing issues such as unemployment, poverty, social exclusion, gender disparity in education and employment, minority rights protection, disability inclusion, democratic participation, media freedom, transparency of public administration, rule of law adherence, accountable institutions for human development outcomes.\n- The reports underscore the significance of investing in people as a means to enhance their capabilities and potentials which are instrumental not only for personal growth but also for economic well-being within Bosnia and Herzegovina (BiH). This includes improving accessibility, affordability, quality, relevance, efficiency, equity, inclusiveness of education systems.\n- The reports identify the need to strengthen local governance in BiH as a means to improve public administration effectiveness at all levels while ensuring transparency and accountability for better human development outcomes. This includes enhancing citizen participation through consultations with civil society organizations, fostering partnerships between governmental entities across different administrative units of the country (federation, Republika Srpska), municipalities, cantons, districts to promote cooperation in local governance and public administration for better human development outcomes.\n- The reports emphasize that social inclusion is a key aspect within Bosnia and Herzegovina's national context as it relates directly with the country’s progress towards achieving sustainable economic growth while ensuring equal access to opportunities across all societal segments, including vulnerable groups such as women, children, youth, persons living in rural areas or marginalized communities. This includes addressing issues of unemployment and poverty among these populations through targeted interventions that promote inclusive education systems for better human development outcomes within the country's national context while ensuring equal access to opportunities across all societal segments, including vulnerable groups such as women, children, youth, persons living in rural areas or marginalized communities.",
+    "key_results": "- Pakistan's National Human Development Report (NHDR) for 2017 focuses on empowering youth through education, employment, and engagement.\n\n- The report aligns with government recognition of young people as a critical force in human development and complements the Vision 2025 document's goal to place youth at the center of Pakistan’s efforts to develop its human and social capital.\n\n- NHDR provides insights into key indicators such as:\n\n  - Youth literacy rate, which reflects accessibility to quality education for young people in Pakistan.\n\n  - Secondary enrollment rates among youth indicate the level of educational attainment within this demographic group and their potential future contributions to society.\n\n- Employment indicators such as labor force participation rate highlight challenges faced by Pakistani youth entering or reentering the workforce, which is crucial for economic development and personal growth opportunities.\n\n  - The ratio of total unemployment rates to youth unemployment rates underscores specific employment hurdles that young people face in Pakistan's job market compared to other age groups.\n\n- Engagement indicators like political participation rate, social participation rate, and knowledge about HIV/AIDS among the youth reflect their involvement in societal issues beyond just education or workforce entry.",
     "chapter_summaries": {
-        "1": "The Chapter 1 A human development approach to youth in Pakistan report highlights the country's significant young population, which presents both an opportunity and a challenge. With nearly two-thirds of its citizens under 30 years old, Pakistan has immense potential for growth if this demographic is empowered through quality education, employment opportunities, and engagement channels that harness their energy towards positive societal change. The report emphasizes the urgent need to invest in youth development now to capitalize on this 'youth advantage' before it declines post-2040. It calls for inclusive policies fostering generosity and service among Pakistan’s young, aligning with Abdul Sattar Edhi's legacy of philanthropy towards building a just society.",
-        "2": "The chapter examines Pakistan's youthful demographic profile and its implications for human development, education, employment, and civic engagement. With a significant portion of young people aged between 15-29 years constituting nearly one-third of the population in 2015, there is potential to harness this 'youth bulge' if policies address their needs effectively. The report highlights concerns about illiteracy and joblessness among youth but also emphasizes young people’s eagerness for civic participation, particularly women who are increasingly involved in higher education yet face barriers entering the workforce or politics due to societal norms. It calls for a Minister of Youth Affairs at provincial levels as part of strategies to engage and empower Pakistan's youth positively within society and economy.",
-        "3": "This chapter examines education's role in Pakistan’th youth development, highlighting Muhammad Sabir's journey from garbage picker to an advocate for sanitation and education through his organization 'Slumabad'. Despite progress, disparities persist based on provincial, rural/urban divides, and gender. The report emphasizes the need for quality formal and non-formal educational programs that foster youth capabilities beyond economic productivity—aiming to enhance freedom of choice and societal engagement in line with human development principles.",
-        "4": "Chapter 4 emphasizes that employment is crucial not just economically but also socially and personally, as it contributes to human development by providing dignity, pride, and social cohesion. It highlights Saba Gul's initiative with Bliss for empowering women through entrepreneurship in Pakistan’s youth-dominated labor force. The chapter calls for policies that ensure quality employment opportunities across regions, genders, and classes to harness the potential of Pakistan's young population effectively.",
-        "5": "Chapter 5 examines youth engagement in Pakistan amidst societal challenges. The chapter reveals that Pakistani youth are actively reclaiming their voice and agency despite threats to education from extremism, as well as violence against peace activists like Sabeen Mahmud. Youth-led movements for change emphasize the importance of internal solutions driven by young people themselves. Despite high illiteracy rates among adults in Pakistan, youth engagement is not limited to educated individuals; it encompasses all aspects of life including sports and recreation. The chapter also discusses how societal perceptions shape individual identities as a child grows into adulthood within Pakistani society's expectations. It highlights the need for authentic youth engagement opportunities, which are currently limited in Pakistan according to Hart’s ladder of participation model. Youth empowerment is seen not just as an end but also as essential means towards responsible citizenship and societal progress.",
-        "6": "Chapter 6 of Pakistan's National Human Development Report highlights youth initiatives enhancing development. Inspired by global kindness movements, Pakistani students spontaneously created a love song video in Quetta to break stereotypes and promote unity among diverse backgrounds. Youth-led projects like the Dewar-i-Mehrbani symbolic interfaith human chains demonstrate solidarity against violence towards religious minorities, particularly Christians. In Karachi, young artists are reclaiming public spaces with murals that reflect their aspirations for a better Pakistan amidst societal and political challenges. These stories underscore the youth's proactive role in shaping an inclusive future through creativity, activism, and community engagement despite systemic hurdles like underfunded education systems and limited policy support."
+        "1": "The Chapter 1 A human development approach to youth in Pakistan report highlights the country's significant young population, which represents both a demographic advantage and potential disaster if not properly engaged. The NHDR emphasizes investing in quality education, employment opportunities, and meaningful engagement for Pakistani youth as essential steps towards harnessing their energy to contribute positively to society and achieve sustainable human development goals by 2040.",
+        "2": "Pakistan's youth bulge presents a demographic window of opportunity, with nearly half its population under 30 and dependency ratios favorable for economic growth. The country faces challenges in harnessing this potential through education, employment opportunities, and civic engagement to avoid negative societal impacts. Youth voices are crucial; their aspirations can drive positive change if policymakers invest thoughtfully in youth development now.",
+        "3": "Chapter 3 of Pakistan's National Human Development Report for 2017 examines education as a catalyst for youth human development, highlighting Muhammad Sabir’s journey from garbage picker to an advocate for sanitation and educational reforms. Despite progress in access to education, disparities persist based on provincial, rural/urban divides, and gender differences. The chapter calls for enhancing formal and technical education quality, integrating non-formal sectors into the system, establishing scholarships, expanding alternative education systems like madrassas, online libraries, and Teach for Pakistan programs to incentivize teaching post-graduation. These initiatives aim at broadening choices and empowerment of Pakistani youth through comprehensive educational development aligned with human capabilities beyond mere economic growth (43 words).",
+        "4": "Chapter 4 emphasizes that employment is crucial not just economically but also socially and psychologically, contributing to human development by providing dignity, pride, and social cohesion. It highlights Pakistan's youth bulge as both a challenge due to high unemployment rates among young people aged 15-29 (particularly males) and an opportunity for growth if the right policies are implemented. The chapter calls for quality employment that respects workers’ rights, promotes gender equality in job accessibility across regions, social classes, and sectors while also valuing unpaid work like caregiving. It stresses ongoing education to foster a skilled youth labor force capable of driving economic growth through innovation and knowledge creation for sustainable development.",
+        "5": "Chapter 5 examines youth engagement in Pakistan amidst societal challenges. The chapter highlights how Pakistani youth have reclaimed their voice and agency through active participation despite threats to education institutions from extremism, which has led them into a fight for space within society on their own terms. Youth empowerment is seen as crucial not only in the context of rights but also responsibilities towards societal well-being. The chapter calls for meaningful youth engagement by providing spaces and platforms that enable young people to influence decisions affecting them, emphasizing a social contract between society and its younger members.",
+        "6": "Chapter 6 of Pakistan's National Human Development Report highlights youth initiatives enhancing development. Inspired by global kindness movements, Pakistani students spontaneously created a love song video in Quetta to shatter stereotypes about Balochistan’s urban youth. Youth-led projects like the Dewar-i-Mehrbani symbolic interfaith human chains and murals depicting their hopes for Pakistan showcase an emerging, changing nation driven by young people's ideas and energy. Despite numerous positive initiatives led by Pakistani youth themselves or supported by adult organizations, the country still lags in providing quality education that equips students with relevant skills to improve employability and wellbeing. The report emphasizes a need for comprehensive policies focusing on enhancing educational quality alongside increasing accessibility as essential steps towards harnessing Pakistan's youth potential effectively."
     },
     "strengths_challenges": {
         "strengths": [
-            "Human potentials as instrumental for economic well-being",
-            "Holistic approach including political, cultural, social, and economic factors in human development paradigm",
-            "Investment in regions of multiple deprivations to reduce poverty",
-            "Promotion of active labour market policies and lifelong learning strategies for increasing employability",
-            "Focus on building safety networks for the poor"
+            "Potential demographic advantage due to youth bulge",
+            "Encouraging enrolment figures in education"
         ],
         "challenges": [
-            "47% risk of long-term exclusion in BiH population",
-            "Significant differences between FBiH and RS entities with respect to human development indices",
-            "Ensuring equal access to quality services across health, transport, social protection, cultural, free-time, and legal sectors",
-            "Improving the delivery of social services in BiH",
-            "Addressing poverty within an uncertain global economic and political climate"
+            "Inade0.600 or greater for high youth development.",
+            "Youth Gender Inequality with regions classified as having very high gender inequality based on YGII scores",
+            "Regional disparities within the country affecting access to education and primary school completion rates, especially between Balochistan and Punjab or rural vs urban areas"
         ]
     },
     "numerical_indicators": {
-        "hdi_value": 0.804,
+        "hdi_value": null,
         "hdi_rank": null,
-        "life_expectancy": 73.5,
+        "life_expectancy": null,
         "expected_schooling": null,
         "mean_schooling": null,
         "gni_per_capita": null,
@@ -37,29 +32,49 @@
     "demographic_trends": {
         "trends": [
             {
-                "year": 2003,
-                "value": 0.804,
+                "year": 2005,
+                "value": null,
                 "indicator_name": "Human Development Index"
             },
             {
-                "year": 2004,
+                "year": 2007,
+                "value": 82.0,
+                "indicator_name": "Human Development Index"
+            },
+            {
+                "year": 2009,
+                "value": 76.0,
+                "indicator_name": "Human Development Index"
+            },
+            {
+                "year": 2011,
                 "value": null,
-                "indicator_name": "Human Poverty Indices"
+                "indicator_name": "Human Development Index"
+            },
+            {
+                "year": 2013,
+                "value": 84.0,
+                "indicator_name": "Human Development Index"
+            },
+            {
+                "year": 2015,
+                "value": 76.0,
+                "indicator_name": "Human Development Index"
             }
         ]
     },
     "metrics": {
-        "key_results_latency": 83.59285998344421,
-        "chapter_summaries_latency": 236.28689432144165,
-        "strengths_challenges_latency": 28.474091053009033,
-        "numerical_indicators_latency": 16.78945803642273,
-        "demographic_trends_latency": 18.004752159118652,
-        "total_latency": 454.0053472518921,
-        "verbosity_word_count": 1118
+        "key_results_latency": 54.344862937927246,
+        "chapter_summaries_latency": 214.205792427063,
+        "strengths_challenges_latency": 19.59128165245056,
+        "numerical_indicators_latency": 21.796963453292847,
+        "demographic_trends_latency": 37.666041135787964,
+        "total_latency": 413.7827413082123,
+        "verbosity_word_count": 882
     },
     "evaluation": {
         "faithfulness_score": 4,
         "relevance_score": 3,
-        "justification": "The answer provides a comprehensive overview of the Human Development Report, highlighting key aspects such as equitable and sustainable economic growth, investing in people, local governance, and social inclusion. However, it contains some minor inaccuracies and lacks specificity in certain areas, which detract from its faithfulness to the context. The relevance score is lower due to the presence of extraneous information and fluff that does not directly address the user's question."
+        "justification": "The answer provides some relevant information about the key indicators and employment challenges faced by Pakistani youth, but it lacks specificity and depth. The report's focus on empowering youth through education, employment, and engagement is not explicitly stated as a main finding or policy goal. Additionally, the answer contains some minor inaccuracies (e.g., the report was published in 2017, not 2014), which detract from its faithfulness to the context."
     }
 }

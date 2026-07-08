@@ -1,65 +1,82 @@
 {
     "model_name": "qwen2.5:3b",
-    "key_results": "- Bosnia and Herzegovina has made progress in achieving some Millennium Development Goals (MDGs), particularly in areas like health and education as evidenced by UNDP reports from 2003 and 2006.\n- The country's Human Development Report 2007 highlights the importance of social inclusion, emphasizing equitable access to human opportunities for all citizens.\n- There is a recognition that economic growth alone is insufficient; attention must be given to its quality and distribution. This aligns with UNDP’s emphasis on the need for attention to both economic and non-economic factors in development.\n- The report underscores the importance of investing in human potentials, including education and health, as key components of sustainable development strategies.\n- Challenges persist regarding social inclusion, poverty reduction, and disability issues, which are addressed through specific studies and reports such as those on disability and poverty by UNESCO and UNDP.",
+    "key_results": "- The Pakistan National Human Development Report (NHDR) 2017 emphasizes youth as a critical force for human development in Pakistan, aligning with the Government's vision to place them at the center of its efforts.\n- Key findings include:\n  - Youth mean years of schooling and literacy rates indicate significant educational progress but also highlight areas needing improvement.\n  - The youth labour force participation rate is high, suggesting substantial employment opportunities are available for young people.\n  - The ratio of total unemployment to youth unemployment is relatively low, indicating that the youth unemployment problem may be more complex than a simple lack of jobs.\n  - Youth political and social participation rates suggest engagement in civic activities, though further analysis would be needed to understand depth and impact.\n- Pakistan ranks among the bottom ten Commonwealth countries in terms of Youth Development Index (YDI), highlighting areas where improvement is necessary for youth development.",
     "chapter_summaries": {
-        "1": "The 2017 Pakistan National Human Development Report focuses on youth as key to human development. It highlights challenges like high unemployment and low education rates, but also notes young people's desire for engagement. The report emphasizes urgent need for investment in quality education, employment, and meaningful opportunities for youth to prevent a negative \"youth bulge\" impact.",
-        "2": "Summary unavailable.",
-        "3": "This chapter highlights Muhammad Sabir's journey from poverty to success, emphasizing education’s transformative power. It underscores Pakistan’s youth bulge as both an asset and challenge, advocating for improved access and quality in formal, technical, and non-formal education systems. The text stresses the importance of human development beyond mere accumulation of skills, focusing on enhancing freedom of choice and societal engagement.",
-        "4": "Chapter 4 discusses how education and employment are crucial for youth human development in Pakistan, highlighting Saba Gul's success with Popinjay. It emphasizes that quality work is essential for economic and social progress. The text outlines challenges like high youth unemployment (9.1% in 2015) and gender disparities, advocating for policies promoting fair access to employment across regions, genders, and classes. Quality of work conditions are emphasized as key to human development, suggesting better engagement can turn the country's youth into a demographic dividend.",
-        "5": "Chapter 5 discusses youth engagement in Pakistan's human development, highlighting their agency against extremism. Youth activism post-2014 attacks underscores their growing voice. The chapter warns about destructive patterns but also emphasizes young Pakistanis' proactive role and access to information. It argues for meaningful youth participation, acknowledging identity as key. Engagement is seen as a social contract where society provides rights, spaces, and support. Despite foundational ideals of equal citizenship, the text criticizes lack of focus in education and politics.",
-        "6": "This chapter highlights how Pakistani youth are innovatively addressing societal issues through arts, education, and community initiatives. Despite challenges like low quality education, they advocate for better policies and support. The report emphasizes the need for comprehensive youth-focused policies that improve education, employment opportunities, and engagement to enhance human development in Pakistan."
+        "1": "The 2017 Pakistan National Human Development Report focuses on youth as key to human development. It highlights challenges like high unemployment and low education rates, but also notes young people's desire for engagement. The report emphasizes the need for investment in quality education, employment, and meaningful opportunities for youth to prevent a negative 'youth bulge' scenario. It calls for immediate action to leverage Pakistan’s large youth population towards sustainable development goals.",
+        "2": "The chapter discusses how young people in Pakistan used social media to organize a cleanup event against violence and destruction. It highlights the youth's need to showcase their peaceful side, emphasizing education, employment, and civic engagement as key areas for development. The report underscores the importance of understanding and investing in Pakistan’s young population, noting its significant demographic influence. It stresses the need for policy changes to address issues like literacy rates, job creation, and increased participation in political life, particularly among women.",
+        "3": "This chapter highlights Muhammad Sabir's journey from poverty to success, emphasizing education’s transformative power. It underscores Pakistan's youth bulge as both an asset and challenge, advocating for improved access and quality in formal, technical, vocational, and non-formal education systems. The report stresses the need for better integration of these sectors to enhance human development, including through scholarships and exchange programs.",
+        "4": "Chapter 4 discusses how education and employment are crucial for youth human development in Pakistan, highlighting Saba Gul's success with Popinjay. It emphasizes that quality work is essential for economic and social progress, advocating for decent work conditions like fair wages and social protection. The chapter stresses the importance of engaging young people in productive work to combat unemployment and poverty, noting Pakistan faces challenges such as high youth unemployment rates and gender disparities. It calls for policies promoting equitable access to employment opportunities across regions, genders, and classes.",
+        "5": "Chapter 5 discusses youth engagement in Pakistan's human development, highlighting their agency after militant attacks. Youth are increasingly vocal against government, pushing for space and rights. The chapter underscores youth's empowerment through education and technology, despite societal insecurity. It emphasizes youth as key to social change, with a focus on equitable participation and civic responsibility. Engagement is seen as a social contract between youth and society, emphasizing well-being, freedom of expression, and collective activities.",
+        "6": "This chapter highlights youth-led initiatives enhancing human development in Pakistan, from arts platforms to interfaith solidarity chains. Despite progress, youth face systemic issues like low quality education and lack of political perspective. The report suggests a need for better policies focusing on education, employment, and engagement, emphasizing the importance of quality over quantity in youth development."
     },
     "strengths_challenges": {
         "strengths": [
-            "ld and strengthen human potentials to ensure equal access to human opportunities.",
-            "The growth of GDP is an important tool for increasing human potentials.",
-            "Human development paradigm includes the whole society and not just the economy, focusing on political, cultural and social factors.",
-            "Research on the relationship between economic and non-economic environment is one of the most important aspects within the human development concept.",
-            "People are the ends and means of human development."
+            "marginal progress in improving education indicators",
+            "increasing number of graduates",
+            "encouraging enrolment figures",
+            "quality of existing programmes in formal education"
         ],
         "challenges": [
-            "Ensuring equal access to quality services (health, transport, social protection, cultural, free-time and legal services).",
-            "Improving the delivery of social services.",
-            "Investing in regions of multiple deprivations.",
-            "The promotion of active labour market policies and the development of coherent and comprehensive lifelong learning strategies.",
-            "Overcoming poverty and social exclusion through area-based approaches."
+            "disparities remain in how this progress is distributed across provincial, rural/urban and gender divides",
+            "overlapping dimensions of inequality - along with income, location, gender",
+            "income, gender and disability further reinforce the inequalities in access to education for Pakistan's youth"
         ]
     },
     "numerical_indicators": {
-        "hdi_value": 0.804,
-        "hdi_rank": 62,
-        "life_expectancy": 74.3,
-        "expected_schooling": null,
-        "mean_schooling": null,
-        "gni_per_capita": 6935,
+        "hdi_value": 0.625,
+        "hdi_rank": 2,
+        "life_expectancy": null,
+        "expected_schooling": 7.2,
+        "mean_schooling": 2.9,
+        "gni_per_capita": null,
         "population": null
     },
     "demographic_trends": {
         "trends": [
             {
-                "year": 2000,
-                "value": 0.804,
-                "indicator_name": "GDP/pc - PPP US$"
+                "year": 2005,
+                "value": 0.513,
+                "indicator_name": "Human Development Index (HDI)"
             },
             {
-                "year": 2004,
-                "value": 1.12,
-                "indicator_name": "GDP/pc - PPP US$"
+                "year": 2007,
+                "value": 0.512,
+                "indicator_name": "Human Development Index (HDI)"
+            },
+            {
+                "year": 2009,
+                "value": 0.54,
+                "indicator_name": "Human Development Index (HDI)"
+            },
+            {
+                "year": 2011,
+                "value": 0.547,
+                "indicator_name": "Human Development Index (HDI)"
+            },
+            {
+                "year": 2013,
+                "value": 0.585,
+                "indicator_name": "Human Development Index (HDI)"
+            },
+            {
+                "year": 2015,
+                "value": 0.625,
+                "indicator_name": "Human Development Index (HDI)"
             }
         ]
     },
     "metrics": {
-        "key_results_latency": 32.58175730705261,
-        "chapter_summaries_latency": 237.35531091690063,
-        "strengths_challenges_latency": 7.727901935577393,
-        "numerical_indicators_latency": 6.783106088638306,
-        "demographic_trends_latency": 7.47843861579895,
-        "total_latency": 339.33276414871216,
-        "verbosity_word_count": 634
+        "key_results_latency": 32.051098346710205,
+        "chapter_summaries_latency": 254.34032320976257,
+        "strengths_challenges_latency": 5.762032985687256,
+        "numerical_indicators_latency": 10.194122791290283,
+        "demographic_trends_latency": 13.8302903175354,
+        "total_latency": 367.09987211227417,
+        "verbosity_word_count": 714
     },
     "evaluation": {
         "faithfulness_score": 4,
         "relevance_score": 3,
-        "justification": "The answer provides some accurate information about the Human Development Report, such as the emphasis on social inclusion and investing in human potentials. However, it contains some inaccuracies, such as the mention of UNDP reports from 2007 (when the report was actually published in 2006), and lacks specific details about key results, main findings, development achievements, and policy goals. The answer also includes some general statements that are not directly supported by the provided context."
+        "justification": "The answer provides some relevant information, such as the emphasis on youth and key findings like educational progress and employment opportunities. However, it contains hallucinations (e.g., 'Pakistan National Human Development Report (NHDR) 2017' when the actual report year is not specified), and does not strictly adhere to the context by mentioning a ranking in Commonwealth countries without referencing the specific index or data source."
     }
 }

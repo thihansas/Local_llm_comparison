@@ -41,13 +41,15 @@ def extract_key_results(model_name, vector_store):
     """
     Queries the vector store to extract the top-5 key results and findings from the report.
     """
-    query = "What are the most important key results, main findings, development achievements, and policy goals in this Human Development Report?"
+    query = "Pakistan NHDR 2017 youth development key results findings education employment engagement HDI"
     matched_chunks = vector_store.retrieve(query, top_k=5)
     context_text = "\n\n".join([chunk[1] for chunk in matched_chunks])
     
     system_prompt = (
         "You are a professional UN development analyst. Your task is to provide a brief executive summary "
-        "of the country report based ONLY on the provided verified text. State 4 to 5 key results/findings in bullet points."
+        "of the Pakistan National Human Development Report 2017 based ONLY on the provided verified text. "
+        "State 4 to 5 Pakistan-specific key results/findings in bullet points. If the context mentions a "
+        "different country, ignore that sentence and do not use it."
     )
     user_prompt = f"Verified Context:\n{context_text}\n\nDraft the executive summary bullet points:"
     
@@ -107,13 +109,15 @@ def extract_strengths_challenges(model_name, vector_store):
     """
     Extracts 5-8 key strengths and 5-8 challenges as structured JSON.
     """
-    query = "What are the country's key development strengths, achievements, advantages, and also its main challenges, vulnerabilities, and risks?"
+    query = "Pakistan youth development strengths challenges education employment engagement regional inequality HDI"
     matched_chunks = vector_store.retrieve(query, top_k=5)
     context_text = "\n\n".join([chunk[1] for chunk in matched_chunks])
     
     system_prompt = (
-        "You are an expert country assessment analyst. Extract 5 to 8 development strengths and 5 to 8 challenges "
-        "from the provided context. You must return a strict JSON response. Do not include conversational text.\n\n"
+        "You are an expert country assessment analyst. Extract 5 to 8 Pakistan development strengths and "
+        "5 to 8 Pakistan development challenges from the provided context. Use only Pakistan NHDR 2017 "
+        "evidence. If text about another country appears, ignore it. You must return a strict JSON response. "
+        "Do not include conversational text.\n\n"
         "Expected JSON format:\n"
         "{\n"
         "  \"strengths\": [\"string\", ...],\n"
@@ -142,16 +146,17 @@ def extract_numerical_indicators(model_name, vector_store):
     Extracts core HDI and development statistics as structured JSON.
     """
     query = (
-        "What are the numerical values for the Human Development Index (HDI) value, HDI rank, "
-        "Life expectancy at birth (years), Expected years of schooling, Mean years of schooling, "
-        "GNI per capita, and total Population?"
+        "Pakistan NHDR 2017 national HDI 2015 HDI rank expected years schooling mean years schooling "
+        "population immunisation satisfaction health facility living standard"
     )
     matched_chunks = vector_store.retrieve(query, top_k=6)
     context_text = "\n\n".join([chunk[1] for chunk in matched_chunks])
     
     system_prompt = (
-        "You are a precise data extraction agent. Identify the following indicators from the context. "
-        "If an indicator is not mentioned, use null. You must return a strict JSON response. Do not write text.\n\n"
+        "You are a precise data extraction agent. Identify Pakistan indicators from the context. "
+        "The Pakistan NHDR 2017 national HDI uses report-specific indicators; if life expectancy or GNI "
+        "per capita are not used in this report's Pakistan HDI table, use null for those fields. Ignore any "
+        "numbers about a country other than Pakistan. You must return a strict JSON response. Do not write text.\n\n"
         "Expected JSON Schema:\n"
         "{\n"
         "  \"hdi_value\": float or null,\n"
@@ -191,13 +196,14 @@ def extract_demographic_trends(model_name, vector_store):
     """
     Extracts historical values over time for population, GDP/GNI, or HDI.
     """
-    query = "Find any table or list in the text showing population, HDI, or GNI values across different years (historical trend)."
+    query = "Pakistan Human Development Index trends 2005 2007 2009 2011 2013 2015"
     matched_chunks = vector_store.retrieve(query, top_k=5)
     context_text = "\n\n".join([chunk[1] for chunk in matched_chunks])
     
     system_prompt = (
-        "You are an economic historian. Extract historical trend values showing how development metrics "
-        "have changed over time. Return a list of records as strict JSON. Do not include markdown code block syntax.\n\n"
+        "You are an economic historian. Extract Pakistan historical trend values showing how development "
+        "metrics changed over time. Prefer the Pakistan HDI trend row if present. Ignore any values about "
+        "a country other than Pakistan. Return a list of records as strict JSON. Do not include markdown code block syntax.\n\n"
         "Expected JSON schema:\n"
         "{\n"
         "  \"trends\": [\n"
