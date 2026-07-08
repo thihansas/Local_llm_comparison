@@ -258,7 +258,7 @@ st.markdown(
 )
 
 if data is None:
-    st.info("No cached result files were found. Run `python scratch/generate_fallback_cache.py` or `python pipeline.py` first.")
+    st.info("No result files were found. Run `python pipeline.py` with Ollama available first.")
     st.stop()
 
 summary, benchmarks = data

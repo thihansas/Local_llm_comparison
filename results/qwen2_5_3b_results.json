@@ -1,85 +1,65 @@
 {
     "model_name": "qwen2.5:3b",
-    "key_results": "- Pakistan has a major youth bulge: around 64 percent of the population is under age 30.\n- The report frames this as either a demographic dividend or a development risk depending on investment in youth.\n- Education, employment and engagement are treated as the three main levers for youth empowerment.\n- Regional inequality is substantial, with Punjab's 2015 HDI above the national average and FATA far below it.\n- Young women face especially high exclusion, including very high rates outside education, employment or training.",
+    "key_results": "- Bosnia and Herzegovina has made progress in achieving some Millennium Development Goals (MDGs), particularly in areas like health and education as evidenced by UNDP reports from 2003 and 2006.\n- The country's Human Development Report 2007 highlights the importance of social inclusion, emphasizing equitable access to human opportunities for all citizens.\n- There is a recognition that economic growth alone is insufficient; attention must be given to its quality and distribution. This aligns with UNDP’s emphasis on the need for attention to both economic and non-economic factors in development.\n- The report underscores the importance of investing in human potentials, including education and health, as key components of sustainable development strategies.\n- Challenges persist regarding social inclusion, poverty reduction, and disability issues, which are addressed through specific studies and reports such as those on disability and poverty by UNESCO and UNDP.",
     "chapter_summaries": {
-        "1": "Introduces the human development approach and explains why Pakistan's youth population is central to the country's future development choices.",
-        "2": "Profiles the state of youth in Pakistan, including demographic trends, provincial differences, human development indicators and the youth bulge.",
-        "3": "Examines education as a capability-building lever, highlighting access, quality, dropout, skills and inequality challenges.",
-        "4": "Analyses employment, entrepreneurship, informal work and the difficulty of converting youth potential into decent jobs.",
-        "5": "Focuses on engagement, identity, citizenship, voice and the limited social and political spaces available to young people.",
-        "6": "Draws together policy pathways for enhancing human development through education, employment and meaningful youth engagement."
+        "1": "The 2017 Pakistan National Human Development Report focuses on youth as key to human development. It highlights challenges like high unemployment and low education rates, but also notes young people's desire for engagement. The report emphasizes urgent need for investment in quality education, employment, and meaningful opportunities for youth to prevent a negative \"youth bulge\" impact.",
+        "2": "Summary unavailable.",
+        "3": "This chapter highlights Muhammad Sabir's journey from poverty to success, emphasizing education’s transformative power. It underscores Pakistan’s youth bulge as both an asset and challenge, advocating for improved access and quality in formal, technical, and non-formal education systems. The text stresses the importance of human development beyond mere accumulation of skills, focusing on enhancing freedom of choice and societal engagement.",
+        "4": "Chapter 4 discusses how education and employment are crucial for youth human development in Pakistan, highlighting Saba Gul's success with Popinjay. It emphasizes that quality work is essential for economic and social progress. The text outlines challenges like high youth unemployment (9.1% in 2015) and gender disparities, advocating for policies promoting fair access to employment across regions, genders, and classes. Quality of work conditions are emphasized as key to human development, suggesting better engagement can turn the country's youth into a demographic dividend.",
+        "5": "Chapter 5 discusses youth engagement in Pakistan's human development, highlighting their agency against extremism. Youth activism post-2014 attacks underscores their growing voice. The chapter warns about destructive patterns but also emphasizes young Pakistanis' proactive role and access to information. It argues for meaningful youth participation, acknowledging identity as key. Engagement is seen as a social contract where society provides rights, spaces, and support. Despite foundational ideals of equal citizenship, the text criticizes lack of focus in education and politics.",
+        "6": "This chapter highlights how Pakistani youth are innovatively addressing societal issues through arts, education, and community initiatives. Despite challenges like low quality education, they advocate for better policies and support. The report emphasizes the need for comprehensive youth-focused policies that improve education, employment opportunities, and engagement to enhance human development in Pakistan."
     },
     "strengths_challenges": {
         "strengths": [
-            "Large youth population offers a possible demographic dividend",
-            "Policy attention to youth has increased at national and provincial levels",
-            "Youth consultations show energy, ambition and willingness to participate",
-            "Education and employment are clearly identified as policy levers",
-            "Entrepreneurship and digital connectivity create new opportunities"
+            "ld and strengthen human potentials to ensure equal access to human opportunities.",
+            "The growth of GDP is an important tool for increasing human potentials.",
+            "Human development paradigm includes the whole society and not just the economy, focusing on political, cultural and social factors.",
+            "Research on the relationship between economic and non-economic environment is one of the most important aspects within the human development concept.",
+            "People are the ends and means of human development."
         ],
         "challenges": [
-            "Low education quality and high dropout rates limit youth capabilities",
-            "Youth unemployment and informal work weaken economic empowerment",
-            "Young women face severe barriers to employment and public engagement",
-            "Provincial and regional HDI gaps remain large",
-            "Youth voice is constrained by limited civic and institutional spaces"
+            "Ensuring equal access to quality services (health, transport, social protection, cultural, free-time and legal services).",
+            "Improving the delivery of social services.",
+            "Investing in regions of multiple deprivations.",
+            "The promotion of active labour market policies and the development of coherent and comprehensive lifelong learning strategies.",
+            "Overcoming poverty and social exclusion through area-based approaches."
         ]
     },
     "numerical_indicators": {
-        "hdi_value": 0.681,
-        "hdi_rank": 147,
-        "life_expectancy": null,
-        "expected_schooling": 9.4,
-        "mean_schooling": 4.5,
-        "gni_per_capita": null,
-        "population": 189.0
+        "hdi_value": 0.804,
+        "hdi_rank": 62,
+        "life_expectancy": 74.3,
+        "expected_schooling": null,
+        "mean_schooling": null,
+        "gni_per_capita": 6935,
+        "population": null
     },
     "demographic_trends": {
         "trends": [
             {
+                "year": 2000,
+                "value": 0.804,
+                "indicator_name": "GDP/pc - PPP US$"
+            },
+            {
                 "year": 2004,
-                "value": 0.547,
-                "indicator_name": "Pakistan HDI"
-            },
-            {
-                "year": 2006,
-                "value": 0.584,
-                "indicator_name": "Pakistan HDI"
-            },
-            {
-                "year": 2008,
-                "value": 0.6,
-                "indicator_name": "Pakistan HDI"
-            },
-            {
-                "year": 2010,
-                "value": 0.608,
-                "indicator_name": "Pakistan HDI"
-            },
-            {
-                "year": 2013,
-                "value": 0.66,
-                "indicator_name": "Pakistan HDI"
-            },
-            {
-                "year": 2015,
-                "value": 0.681,
-                "indicator_name": "Pakistan HDI"
+                "value": 1.12,
+                "indicator_name": "GDP/pc - PPP US$"
             }
         ]
     },
     "metrics": {
-        "key_results_latency": 16.2,
-        "chapter_summaries_latency": 60.75,
-        "strengths_challenges_latency": 20.25,
-        "numerical_indicators_latency": 17.55,
-        "demographic_trends_latency": 20.25,
-        "total_latency": 135.0,
-        "verbosity_word_count": 760
+        "key_results_latency": 32.58175730705261,
+        "chapter_summaries_latency": 237.35531091690063,
+        "strengths_challenges_latency": 7.727901935577393,
+        "numerical_indicators_latency": 6.783106088638306,
+        "demographic_trends_latency": 7.47843861579895,
+        "total_latency": 339.33276414871216,
+        "verbosity_word_count": 634
     },
     "evaluation": {
-        "faithfulness_score": 5,
-        "relevance_score": 4,
-        "justification": "Template judge result: the extraction is concise and numerically stable, but gives less detail on engagement and provincial inequality."
+        "faithfulness_score": 4,
+        "relevance_score": 3,
+        "justification": "The answer provides some accurate information about the Human Development Report, such as the emphasis on social inclusion and investing in human potentials. However, it contains some inaccuracies, such as the mention of UNDP reports from 2007 (when the report was actually published in 2006), and lacks specific details about key results, main findings, development achievements, and policy goals. The answer also includes some general statements that are not directly supported by the provided context."
     }
 }

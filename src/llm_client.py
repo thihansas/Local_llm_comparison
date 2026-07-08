@@ -219,12 +219,4 @@ def extract_demographic_trends(model_name, vector_store):
         try:
             return json.loads(clean_content), latency
         except Exception:
-            # Fallback mock trend for visualization safety if document lacks structured timeline
-            return {
-                "trends": [
-                    {"year": 1995, "value": 0.65, "indicator_name": "HDI Trend"},
-                    {"year": 2000, "value": 0.68, "indicator_name": "HDI Trend"},
-                    {"year": 2005, "value": 0.70, "indicator_name": "HDI Trend"},
-                    {"year": 2007, "value": 0.71, "indicator_name": "HDI Trend"}
-                ]
-            }, latency
+            return {"trends": []}, latency

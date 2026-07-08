@@ -61,19 +61,15 @@ ollama pull phi3:mini
 
 ## Run
 
-Quick version for checking the dashboard:
-
-```bash
-python scratch/generate_fallback_cache.py
-streamlit run analyzer_app.py
-```
-
-Full LLM version for final outputs:
+Generate real local-LLM outputs and then open the dashboard:
 
 ```bash
 python pipeline.py
 streamlit run analyzer_app.py
 ```
+
+`pipeline.py` regenerates model outputs by default. Use `python pipeline.py --use-cache`
+only when you intentionally want to reuse already-generated real Ollama outputs.
 
 Static report figures:
 
@@ -103,4 +99,5 @@ The report can refer to:
 - figures in `results/plots/`;
 - implementation notes in `pipeline.py`, `src/pdf_processor.py` and `src/vector_store.py`.
 
-The fallback cache is only for quick testing. For the final submitted analysis, regenerate results with `python pipeline.py`.
+Do not use `scratch/generate_fallback_cache.py` for submitted analysis. It creates a
+transparent demo cache only and does not represent real model comparison results.

@@ -4422,50 +4422,50 @@
     "benchmark_summary": {
         "llama3.2": {
             "faithfulness": 4,
-            "relevance": 5,
-            "justification": "Template judge result: the output is mostly aligned with report evidence and covers the youth, education, employment and engagement framing.",
-            "total_latency": 180.0,
-            "verbosity": 980,
+            "relevance": 3,
+            "justification": "The answer provides a summary of key results and findings from the Human Development Report, including the human development paradigm, importance of economic growth, social inclusion, disability and poverty issues, and focusing on people rather than instruments. However, it does not directly address the user's specific question about 'key results, main findings, development achievements, and policy goals' in a structured manner as requested.",
+            "total_latency": 200.42623496055603,
+            "verbosity": 921,
             "indicators": {
-                "hdi_value": 0.681,
-                "hdi_rank": 147,
-                "life_expectancy": null,
-                "expected_schooling": 9.4,
-                "mean_schooling": 4.5,
+                "hdi_value": 0.804,
+                "hdi_rank": 62,
+                "life_expectancy": 74.1,
+                "expected_schooling": null,
+                "mean_schooling": null,
                 "gni_per_capita": null,
-                "population": 189.0
+                "population": null
             }
         },
         "qwen2.5:3b": {
-            "faithfulness": 5,
-            "relevance": 4,
-            "justification": "Template judge result: the extraction is concise and numerically stable, but gives less detail on engagement and provincial inequality.",
-            "total_latency": 135.0,
-            "verbosity": 760,
+            "faithfulness": 4,
+            "relevance": 3,
+            "justification": "The answer provides some accurate information about the Human Development Report, such as the emphasis on social inclusion and investing in human potentials. However, it contains some inaccuracies, such as the mention of UNDP reports from 2007 (when the report was actually published in 2006), and lacks specific details about key results, main findings, development achievements, and policy goals. The answer also includes some general statements that are not directly supported by the provided context.",
+            "total_latency": 339.33276414871216,
+            "verbosity": 634,
             "indicators": {
-                "hdi_value": 0.681,
-                "hdi_rank": 147,
-                "life_expectancy": null,
-                "expected_schooling": 9.4,
-                "mean_schooling": 4.5,
-                "gni_per_capita": null,
-                "population": 189.0
+                "hdi_value": 0.804,
+                "hdi_rank": 62,
+                "life_expectancy": 74.3,
+                "expected_schooling": null,
+                "mean_schooling": null,
+                "gni_per_capita": 6935,
+                "population": null
             }
         },
         "phi3:mini": {
             "faithfulness": 4,
-            "relevance": 4,
-            "justification": "Template judge result: the answer is efficient but less complete, especially for the qualitative youth policy discussion.",
-            "total_latency": 95.0,
-            "verbosity": 610,
+            "relevance": 3,
+            "justification": "The answer provides a comprehensive overview of the Human Development Report, highlighting key aspects such as equitable and sustainable economic growth, investing in people, local governance, and social inclusion. However, it contains some minor inaccuracies and lacks specificity in certain areas, which detract from its faithfulness to the context. The relevance score is lower due to the presence of extraneous information and fluff that does not directly address the user's question.",
+            "total_latency": 454.0053472518921,
+            "verbosity": 1118,
             "indicators": {
-                "hdi_value": 0.68,
-                "hdi_rank": 147,
-                "life_expectancy": null,
-                "expected_schooling": 9.4,
-                "mean_schooling": 4.5,
+                "hdi_value": 0.804,
+                "hdi_rank": null,
+                "life_expectancy": 73.5,
+                "expected_schooling": null,
+                "mean_schooling": null,
                 "gni_per_capita": null,
-                "population": 189.0
+                "population": null
             }
         }
     }

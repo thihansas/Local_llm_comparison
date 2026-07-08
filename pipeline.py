@@ -1,3 +1,5 @@
+import argparse
+import hashlib
 import json
 import os
 import time
@@ -7,7 +9,45 @@ from src.vector_store import LocalVectorStore
 from src.llm_client import count_thematic_frequencies
 from src.evaluator import run_model_benchmark
 
+
+def safe_model_name(model):
+    return model.replace(":", "_").replace(".", "_")
+
+
+def is_template_result(result):
+    justification = result.get("evaluation", {}).get("justification", "")
+    return justification.startswith("Template judge result:")
+
+
+def text_fingerprint(text):
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def vector_cache_matches(path, source_hash, embedding_model):
+    if not os.path.exists(path):
+        return False
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        metadata = data.get("metadata", {})
+        return (
+            data.get("model_name") == embedding_model
+            and metadata.get("source_hash") == source_hash
+            and metadata.get("source_pdf") == os.path.basename(PDF_PATH)
+        )
+    except Exception:
+        return False
+
+
 def main():
+    parser = argparse.ArgumentParser(description="Run the real local-LLM extraction pipeline.")
+    parser.add_argument(
+        "--use-cache",
+        action="store_true",
+        help="Reuse existing model result JSON files. By default, model outputs are regenerated.",
+    )
+    args = parser.parse_args()
+
     pdf_path = PDF_PATH
     results_dir = RESULTS_DIR
     os.makedirs(results_dir, exist_ok=True)
@@ -23,6 +63,7 @@ def main():
     print("Step 2: Cleaning text...")
     cleaned_text = clean_text(raw_text)
     print(f"Cleaned text. Length: {len(cleaned_text)} characters.")
+    source_hash = text_fingerprint(cleaned_text)
     
     # 2. Extract Chapters
     print("Step 3: Extracting chapter texts...")
@@ -37,12 +78,17 @@ def main():
     vector_db_path = os.path.join(results_dir, "vector_db.json")
     vstore = LocalVectorStore(model_name=EMBEDDING_MODEL)
     
-    if os.path.exists(vector_db_path):
-        print("Vector database cache found. Loading...")
+    if vector_cache_matches(vector_db_path, source_hash, EMBEDDING_MODEL):
+        print("Matching vector database cache found. Loading...")
         vstore.load(vector_db_path)
     else:
-        print("Vector database cache not found. Building and saving...")
+        print("Vector database cache missing or from a different source. Building and saving...")
         vstore.add_chunks(chunks)
+        vstore.metadata = {
+            "source_pdf": os.path.basename(PDF_PATH),
+            "source_hash": source_hash,
+            "chunk_count": len(chunks),
+        }
         vstore.save(vector_db_path)
         
     # 4. Count Theme Frequencies
@@ -60,16 +106,23 @@ def main():
     benchmarks = {}
     
     for model in models:
-        model_safe_name = model.replace(":", "_").replace(".", "_")
+        model_safe_name = safe_model_name(model)
         model_result_path = os.path.join(results_dir, f"{model_safe_name}_results.json")
         
-        if os.path.exists(model_result_path):
-            print(f"Benchmark cache for {model} found. Loading...")
+        if args.use_cache and os.path.exists(model_result_path):
+            print(f"Benchmark cache for {model} found. Loading because --use-cache was set...")
             with open(model_result_path, 'r', encoding='utf-8') as f:
                 benchmarks[model] = json.load(f)
+            if is_template_result(benchmarks[model]):
+                raise RuntimeError(
+                    f"{model_result_path} contains template fallback data. "
+                    "Delete it or run without --use-cache to generate real Ollama results."
+                )
         else:
             # Choose a DIFFERENT model as the judge to satisfy the assignment requirement
             judge_model = "qwen2.5:3b" if model == "llama3.2" else "llama3.2"
+            if os.path.exists(model_result_path):
+                print(f"Ignoring existing cache for {model}; regenerating real Ollama output...")
             print(f"Running benchmark for {model} (evaluated by judge: {judge_model})...")
             try:
                 results = run_model_benchmark(model, vstore, chapter_texts, judge_model=judge_model)
@@ -78,6 +131,32 @@ def main():
                     json.dump(results, f, indent=4, ensure_ascii=False)
             except Exception as e:
                 print(f"Error benching {model}: {e}")
+                failed_result = {
+                    "model_name": model,
+                    "error": str(e),
+                    "key_results": "",
+                    "chapter_summaries": {},
+                    "strengths_challenges": {"strengths": [], "challenges": []},
+                    "numerical_indicators": {},
+                    "demographic_trends": {"trends": []},
+                    "metrics": {
+                        "key_results_latency": None,
+                        "chapter_summaries_latency": None,
+                        "strengths_challenges_latency": None,
+                        "numerical_indicators_latency": None,
+                        "demographic_trends_latency": None,
+                        "total_latency": None,
+                        "verbosity_word_count": 0,
+                    },
+                    "evaluation": {
+                        "faithfulness_score": None,
+                        "relevance_score": None,
+                        "justification": f"Real Ollama run failed for {model}: {e}",
+                    },
+                }
+                benchmarks[model] = failed_result
+                with open(model_result_path, 'w', encoding='utf-8') as f:
+                    json.dump(failed_result, f, indent=4, ensure_ascii=False)
                 
     # 6. Save Global Summary
     summary = {
@@ -90,12 +169,12 @@ def main():
         "models_tested": models,
         "benchmark_summary": {
             model: {
-                "faithfulness": benchmarks[model]["evaluation"]["faithfulness_score"] if model in benchmarks and "evaluation" in benchmarks[model] else None,
-                "relevance": benchmarks[model]["evaluation"]["relevance_score"] if model in benchmarks and "evaluation" in benchmarks[model] else None,
-                "justification": benchmarks[model]["evaluation"]["justification"] if model in benchmarks and "evaluation" in benchmarks[model] else "",
-                "total_latency": benchmarks[model]["metrics"]["total_latency"] if model in benchmarks and "metrics" in benchmarks[model] else None,
-                "verbosity": benchmarks[model]["metrics"]["verbosity_word_count"] if model in benchmarks and "metrics" in benchmarks[model] else None,
-                "indicators": benchmarks[model]["numerical_indicators"] if model in benchmarks else {}
+                "faithfulness": benchmarks.get(model, {}).get("evaluation", {}).get("faithfulness_score"),
+                "relevance": benchmarks.get(model, {}).get("evaluation", {}).get("relevance_score"),
+                "justification": benchmarks.get(model, {}).get("evaluation", {}).get("justification", ""),
+                "total_latency": benchmarks.get(model, {}).get("metrics", {}).get("total_latency"),
+                "verbosity": benchmarks.get(model, {}).get("metrics", {}).get("verbosity_word_count"),
+                "indicators": benchmarks.get(model, {}).get("numerical_indicators", {}),
             } for model in models
         }
     }

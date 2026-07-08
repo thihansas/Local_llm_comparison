@@ -1,85 +1,306 @@
 {
     "model_name": "llama3.2",
-    "key_results": "- Pakistan has a major youth bulge: around 64 percent of the population is under age 30.\n- The report frames this as either a demographic dividend or a development risk depending on investment in youth.\n- Education, employment and engagement are treated as the three main levers for youth empowerment.\n- Regional inequality is substantial, with Punjab's 2015 HDI above the national average and FATA far below it.\n- Young women face especially high exclusion, including very high rates outside education, employment or training.",
+    "key_results": "Here are 4-5 key results/findings from the verified text:\n\n• **Human Development Index (HDI) measures human development progress**: The HDI assesses achievements in key dimensions of human development, including longevity, education, and income, to provide a comprehensive measure of a country's development progress.\n\n• **Human development approach emphasizes people, opportunities, and choices**: The approach focuses on three main aspects: people (long and healthy life, knowledge, decent standard of living), opportunities (participation in political environment, environmental sustainability, human security, and rights), and choices (promoting dimensions of human development).\n\n• **National Human Development Reports have been produced by 135 countries**: Since the first national Human Development Reports were released in 1992, local editorial teams in 135 countries have produced over 700 reports with UNDP support, bringing a human development perspective to national policy concerns.\n\n• **Human development approach has influenced global development debate**: The reports have extensively influenced the development debate worldwide and continue to evolve around the original structure of the HDI.\n\n• **Pakistan's first National Human Development Report is published after a decade**: This report marks Pakistan's return to publishing a National Human Development Report, which was last released in 2003, focusing on growth and governance.",
     "chapter_summaries": {
-        "1": "Introduces the human development approach and explains why Pakistan's youth population is central to the country's future development choices.",
-        "2": "Profiles the state of youth in Pakistan, including demographic trends, provincial differences, human development indicators and the youth bulge.",
-        "3": "Examines education as a capability-building lever, highlighting access, quality, dropout, skills and inequality challenges.",
-        "4": "Analyses employment, entrepreneurship, informal work and the difficulty of converting youth potential into decent jobs.",
-        "5": "Focuses on engagement, identity, citizenship, voice and the limited social and political spaces available to young people.",
-        "6": "Draws together policy pathways for enhancing human development through education, employment and meaningful youth engagement."
+        "1": "The chapter focuses on Pakistan's youth as a critical force in shaping human development. With two-thirds of the population under 30, Pakistan faces significant challenges, including high unemployment and lack of quality education. The 2017 National Human Development Report highlights the need for investment in youth empowerment to achieve sustainable human development. The report emphasizes that understanding the perspectives and needs of Pakistani youth is essential to inform policy interventions. By tapping into their potential, Pakistan can convert its \"youth bulge\" into a generational dividend, driving socio-economic and political growth.",
+        "2": "The chapter explores the state of youth in Pakistan, highlighting their needs, concerns, and aspirations. With a population of over 54 million, Pakistan's youth are expected to drive economic growth and social progress. However, they face significant challenges, including high illiteracy rates, unemployment, and limited civic engagement opportunities. The report emphasizes the need for thoughtful investment in the youth, education, employment, and civic engagement. It also highlights the demographic dividend that Pakistan can capitalize on, with a growing young population expected to drive economic growth by 2050.",
+        "3": "Pakistan's youth population, aged 15-29, represents nearly a third of the country's total population, offering both potential benefits and challenges. Education is critical for human development, enabling individuals to fully develop their potential and lead productive lives. The chapter assesses Pakistan's education system, highlighting key challenges and disparities in access to education based on provincial, rural/urban, and gender differences. To address these issues, the report recommends establishing scholarships, exchange programs, and alternative education systems, including non-formal basic education programs and madrassas, to reach a larger proportion of youth who have never had access to education.",
+        "4": "Employment is crucial for human development, but quality and conditions matter equally. The human development paradigm seeks to deliver a world where all members achieve basic rights and expand their abilities. Employment enables individuals to utilize mental and physical energies for economic gains. However, adverse implications arise when youth remain unemployed or are unable to access income-generating activities. Pakistan faces significant challenges in youth employment, with 10.8% unemployment among 15-24-year-olds. To address this, area-specific strategies are required, including promoting fair access and equity across regions, gender, and social class.",
+        "5": "The chapter discusses youth engagement and human development in Pakistan. The Pakistani youth has gained agency and is reclaiming their voice against extremism and terror. However, they are predominantly victims of violence, with 141 people killed, including 132 school children, in a single attack. The youth are aware of the factors leading to destructive behavior and are eager to engage in decision-making processes that impact them or society. To empower them, society must provide space for their identities, skills, and participation. A social contract between the youth and society is essential for meaningful engagement and human development.",
+        "6": "Pakistan's youth are driving positive initiatives, demonstrating a desire for change and empowerment. Despite numerous efforts, overall youth development remains lagging due to inadequate education quality. The country needs to focus on providing quality education (E), employment opportunities (E), and engagement (E) to enhance human development. Key steps include implementing the Right to Free and Compulsory Education Bill, improving curriculum relevance, standardizing education across institutions, and promoting girls' education. A comprehensive strategic plan is necessary to channel development efforts in alignment with a human development paradigm, ensuring Pakistan's youth receive the support they deserve."
     },
     "strengths_challenges": {
         "strengths": [
-            "Large youth population offers a possible demographic dividend",
-            "Policy attention to youth has increased at national and provincial levels",
-            "Youth consultations show energy, ambition and willingness to participate",
-            "Education and employment are clearly identified as policy levers",
-            "Entrepreneurship and digital connectivity create new opportunities"
+            "Emphasis on people's capabilities",
+            "Measures achievements in key dimensions of human development",
+            "Complements overall concept of human development",
+            "Provides a tool to measure achievements in education, health, and standard of living",
+            "Helps illustrate differences and unequal distribution of choices, resources, and opportunities",
+            "Promotes social developments that directly count as 'developmental'",
+            "Encourages policy actions beyond the human capital approach",
+            "Necessary for reaping benefits of changing demographics"
         ],
         "challenges": [
-            "Low education quality and high dropout rates limit youth capabilities",
-            "Youth unemployment and informal work weaken economic empowerment",
-            "Young women face severe barriers to employment and public engagement",
-            "Provincial and regional HDI gaps remain large",
-            "Youth voice is constrained by limited civic and institutional spaces"
+            "Somewhat crude measure of human development",
+            "Simple unweighted average of a nation's longevity, education, and income",
+            "Limited to measuring wealth rather than richness of human life",
+            "Difficult to translate broad aims into policy actions",
+            "Lacks direct connection to economic growth or individual incomes",
+            "May not accurately capture social developments that influence effective freedoms",
+            "Requires ongoing efforts to evolve around the original structure"
         ]
     },
     "numerical_indicators": {
-        "hdi_value": 0.681,
-        "hdi_rank": 147,
+        "hdi_value": null,
+        "hdi_rank": null,
         "life_expectancy": null,
-        "expected_schooling": 9.4,
-        "mean_schooling": 4.5,
+        "expected_schooling": null,
+        "mean_schooling": null,
         "gni_per_capita": null,
-        "population": 189.0
+        "population": null
     },
     "demographic_trends": {
         "trends": [
             {
                 "year": 2004,
-                "value": 0.547,
-                "indicator_name": "Pakistan HDI"
+                "value": null,
+                "indicator_name": "Human Development Index"
+            },
+            {
+                "year": 2005,
+                "value": null,
+                "indicator_name": "Human Development Index"
             },
             {
                 "year": 2006,
-                "value": 0.584,
-                "indicator_name": "Pakistan HDI"
+                "value": null,
+                "indicator_name": "Human Development Index"
+            },
+            {
+                "year": 2007,
+                "value": null,
+                "indicator_name": "Human Development Index"
             },
             {
                 "year": 2008,
-                "value": 0.6,
-                "indicator_name": "Pakistan HDI"
+                "value": null,
+                "indicator_name": "Human Development Index"
+            },
+            {
+                "year": 2009,
+                "value": null,
+                "indicator_name": "Human Development Index"
             },
             {
                 "year": 2010,
-                "value": 0.608,
-                "indicator_name": "Pakistan HDI"
+                "value": null,
+                "indicator_name": "Human Development Index"
+            },
+            {
+                "year": 2011,
+                "value": null,
+                "indicator_name": "Human Development Index"
+            },
+            {
+                "year": 2012,
+                "value": null,
+                "indicator_name": "Human Development Index"
             },
             {
                 "year": 2013,
-                "value": 0.66,
-                "indicator_name": "Pakistan HDI"
+                "value": null,
+                "indicator_name": "Human Development Index"
+            },
+            {
+                "year": 2014,
+                "value": null,
+                "indicator_name": "Human Development Index"
             },
             {
                 "year": 2015,
-                "value": 0.681,
-                "indicator_name": "Pakistan HDI"
+                "value": null,
+                "indicator_name": "Human Development Index"
+            }
+        ],
+        "ydi_trends": [
+            {
+                "year": 2004,
+                "value": null,
+                "indicator_name": "Youth Development Index"
+            },
+            {
+                "year": 2005,
+                "value": null,
+                "indicator_name": "Youth Development Index"
+            },
+            {
+                "year": 2006,
+                "value": null,
+                "indicator_name": "Youth Development Index"
+            },
+            {
+                "year": 2007,
+                "value": null,
+                "indicator_name": "Youth Development Index"
+            },
+            {
+                "year": 2008,
+                "value": null,
+                "indicator_name": "Youth Development Index"
+            },
+            {
+                "year": 2009,
+                "value": null,
+                "indicator_name": "Youth Development Index"
+            },
+            {
+                "year": 2010,
+                "value": null,
+                "indicator_name": "Youth Development Index"
+            },
+            {
+                "year": 2011,
+                "value": null,
+                "indicator_name": "Youth Development Index"
+            },
+            {
+                "year": 2012,
+                "value": null,
+                "indicator_name": "Youth Development Index"
+            },
+            {
+                "year": 2013,
+                "value": null,
+                "indicator_name": "Youth Development Index"
+            },
+            {
+                "year": 2014,
+                "value": null,
+                "indicator_name": "Youth Development Index"
+            },
+            {
+                "year": 2015,
+                "value": null,
+                "indicator_name": "Youth Development Index"
+            }
+        ],
+        "ygii_trends": [
+            {
+                "year": 2004,
+                "value": null,
+                "indicator_name": "Youth Gender Inequality Index"
+            },
+            {
+                "year": 2005,
+                "value": null,
+                "indicator_name": "Youth Gender Inequality Index"
+            },
+            {
+                "year": 2006,
+                "value": null,
+                "indicator_name": "Youth Gender Inequality Index"
+            },
+            {
+                "year": 2007,
+                "value": null,
+                "indicator_name": "Youth Gender Inequality Index"
+            },
+            {
+                "year": 2008,
+                "value": null,
+                "indicator_name": "Youth Gender Inequality Index"
+            },
+            {
+                "year": 2009,
+                "value": null,
+                "indicator_name": "Youth Gender Inequality Index"
+            },
+            {
+                "year": 2010,
+                "value": null,
+                "indicator_name": "Youth Gender Inequality Index"
+            },
+            {
+                "year": 2011,
+                "value": null,
+                "indicator_name": "Youth Gender Inequality Index"
+            },
+            {
+                "year": 2012,
+                "value": null,
+                "indicator_name": "Youth Gender Inequality Index"
+            },
+            {
+                "year": 2013,
+                "value": null,
+                "indicator_name": "Youth Gender Inequality Index"
+            },
+            {
+                "year": 2014,
+                "value": null,
+                "indicator_name": "Youth Gender Inequality Index"
+            },
+            {
+                "year": 2015,
+                "value": null,
+                "indicator_name": "Youth Gender Inequality Index"
+            }
+        ],
+        "mpi_trends": [
+            {
+                "year": 2004,
+                "value": null,
+                "indicator_name": "Multidimensional Poverty Index"
+            },
+            {
+                "year": 2005,
+                "value": null,
+                "indicator_name": "Multidimensional Poverty Index"
+            },
+            {
+                "year": 2006,
+                "value": null,
+                "indicator_name": "Multidimensional Poverty Index"
+            },
+            {
+                "year": 2007,
+                "value": null,
+                "indicator_name": "Multidimensional Poverty Index"
+            },
+            {
+                "year": 2008,
+                "value": null,
+                "indicator_name": "Multidimensional Poverty Index"
+            },
+            {
+                "year": 2009,
+                "value": null,
+                "indicator_name": "Multidimensional Poverty Index"
+            },
+            {
+                "year": 2010,
+                "value": null,
+                "indicator_name": "Multidimensional Poverty Index"
+            },
+            {
+                "year": 2011,
+                "value": null,
+                "indicator_name": "Multidimensional Poverty Index"
+            },
+            {
+                "year": 2012,
+                "value": null,
+                "indicator_name": "Multidimensional Poverty Index"
+            },
+            {
+                "year": 2013,
+                "value": null,
+                "indicator_name": "Multidimensional Poverty Index"
+            },
+            {
+                "year": 2014,
+                "value": null,
+                "indicator_name": "Multidimensional Poverty Index"
+            },
+            {
+                "year": 2015,
+                "value": null,
+                "indicator_name": "Multidimensional Poverty Index"
             }
         ]
     },
     "metrics": {
-        "key_results_latency": 21.599999999999998,
-        "chapter_summaries_latency": 81.0,
-        "strengths_challenges_latency": 27.0,
-        "numerical_indicators_latency": 23.400000000000002,
-        "demographic_trends_latency": 27.0,
-        "total_latency": 180.0,
-        "verbosity_word_count": 980
+        "key_results_latency": 38.10208058357239,
+        "chapter_summaries_latency": 140.35796999931335,
+        "strengths_challenges_latency": 13.658084392547607,
+        "numerical_indicators_latency": 7.496259689331055,
+        "demographic_trends_latency": 65.24820804595947,
+        "total_latency": 309.45708084106445,
+        "verbosity_word_count": 1291
     },
     "evaluation": {
         "faithfulness_score": 4,
-        "relevance_score": 5,
-        "justification": "Template judge result: the output is mostly aligned with report evidence and covers the youth, education, employment and engagement framing."
+        "relevance_score": 4,
+        "justification": "The answer is faithful to the context as it accurately summarizes key points from the provided text. However, there are some minor omissions and rephrasings that could be improved for better relevance."
     }
 }

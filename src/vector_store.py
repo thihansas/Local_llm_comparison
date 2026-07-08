@@ -23,6 +23,7 @@ class LocalVectorStore:
     def __init__(self, model_name="nomic-embed-text"):
         self.model_name = model_name
         self.db = []  # List of dicts: {"text": str, "vector": list[float]}
+        self.metadata = {}
 
     def add_chunks(self, chunks, batch_size=16):
         """
@@ -66,6 +67,7 @@ class LocalVectorStore:
         with open(filepath, 'w', encoding='utf-8') as f:
             json.dump({
                 "model_name": self.model_name,
+                "metadata": self.metadata,
                 "db": self.db
             }, f, ensure_ascii=False)
         print(f"Vector database saved to {filepath}")
@@ -80,6 +82,7 @@ class LocalVectorStore:
         with open(filepath, 'r', encoding='utf-8') as f:
             data = json.load(f)
             self.model_name = data.get("model_name", self.model_name)
+            self.metadata = data.get("metadata", {})
             self.db = data.get("db", [])
         print(f"Vector database loaded from {filepath} with {len(self.db)} records.")
         return True

@@ -14,12 +14,10 @@ import pandas as pd
 import seaborn as sns
 
 
-def ensure_cache():
+def ensure_results():
     if os.path.exists("results/summary.json"):
         return
-    from scratch.generate_fallback_cache import generate_fallback
-
-    generate_fallback()
+    raise FileNotFoundError("results/summary.json not found. Run `python pipeline.py` with Ollama available first.")
 
 
 def load_data():
@@ -161,16 +159,30 @@ def plot_radar(summary, output_dir):
     savefig(os.path.join(output_dir, "development_radar_profile.png"))
 
 
-def plot_hdi_trend(output_dir):
-    df = pd.DataFrame(
-        {
-            "Year": [2004, 2006, 2008, 2010, 2013, 2015],
-            "HDI": [0.547, 0.584, 0.600, 0.608, 0.660, 0.681],
-        }
-    )
+def plot_hdi_trend(benchmarks, output_dir):
+    trends = []
+    source_model = None
+    for model, result in benchmarks.items():
+        model_trends = result.get("demographic_trends", {}).get("trends", [])
+        if model_trends:
+            trends = model_trends
+            source_model = model
+            break
+    if not trends:
+        print("No demographic trend values found in real model outputs; skipping hdi_historical_trend.png.")
+        return
+
+    df = pd.DataFrame(trends).rename(columns={"year": "Year", "value": "HDI"})
+    if "indicator_name" in df:
+        hdi_rows = df["indicator_name"].str.contains("hdi", case=False, na=False)
+        if hdi_rows.any():
+            df = df[hdi_rows]
+    if df.empty:
+        print("Trend values exist, but none are HDI-like; skipping hdi_historical_trend.png.")
+        return
     plt.figure(figsize=(10, 6))
     sns.lineplot(data=df, x="Year", y="HDI", marker="o", linewidth=2.5, color="#165f8f")
-    plt.title("Pakistan HDI Progression in the NHDR Dataset")
+    plt.title(f"Pakistan HDI Progression Extracted by {source_model}")
     plt.ylim(0.5, 0.72)
     savefig(os.path.join(output_dir, "hdi_historical_trend.png"))
 
@@ -226,7 +238,7 @@ def plot_youth_levers(output_dir):
 
 def main():
     sns.set_theme(style="whitegrid")
-    ensure_cache()
+    ensure_results()
     summary, benchmarks = load_data()
     if not benchmarks:
         print("No benchmark JSON files found.", file=sys.stderr)
@@ -240,7 +252,7 @@ def main():
     plot_model_efficiency(summary, output_dir)
     plot_indicator_comparison(summary, output_dir)
     plot_radar(summary, output_dir)
-    plot_hdi_trend(output_dir)
+    plot_hdi_trend(benchmarks, output_dir)
     plot_youth_share(output_dir)
     plot_regional_hdi(output_dir)
     plot_youth_levers(output_dir)
