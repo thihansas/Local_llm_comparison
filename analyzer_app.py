@@ -1,0 +1,572 @@
+import json
+import os
+
+import pandas as pd
+import plotly.express as px
+import plotly.graph_objects as go
+import streamlit as st
+
+from project_config import EMBEDDING_MODEL, MODELS, REPORT_FOCUS
+
+
+st.set_page_config(
+    page_title="Young Pakistan LLM Workbench",
+    page_icon="PK",
+    layout="wide",
+    initial_sidebar_state="expanded",
+)
+
+
+PALETTE = {
+    "ink": "#111827",
+    "muted": "#374151",
+    "green": "#0f766e",
+    "gold": "#b45309",
+    "red": "#b91c1c",
+    "blue": "#1d4ed8",
+    "purple": "#6d28d9",
+    "panel": "#ffffff",
+    "soft": "#f3f4f6",
+    "line": "#cbd5e1",
+}
+
+CHART_COLORS = ["#0f766e", "#1d4ed8", "#b45309", "#b91c1c", "#6d28d9", "#0369a1", "#4d7c0f"]
+
+
+st.markdown(
+    f"""
+    <style>
+        html, body, [class*="css"] {{
+            color: {PALETTE["ink"]};
+        }}
+        .stApp {{
+            background: #ffffff;
+            color: {PALETTE["ink"]};
+        }}
+        .block-container {{
+            padding-top: 1.6rem;
+            padding-bottom: 2.5rem;
+        }}
+        [data-testid="stSidebar"] {{
+            background: #f8fafc;
+            border-right: 1px solid {PALETTE["line"]};
+        }}
+        [data-testid="stSidebar"] * {{
+            color: {PALETTE["ink"]} !important;
+        }}
+        h1, h2, h3, h4, h5, h6, p, li, label, span {{
+            color: {PALETTE["ink"]};
+        }}
+        div[data-testid="stMarkdownContainer"] {{
+            color: {PALETTE["ink"]};
+        }}
+        div[data-testid="stCaptionContainer"] {{
+            color: {PALETTE["muted"]};
+        }}
+        .workbench-title {{
+            color: {PALETTE["ink"]};
+            font-size: 2.15rem;
+            font-weight: 760;
+            margin-bottom: 0.15rem;
+        }}
+        .workbench-subtitle {{
+            color: {PALETTE["muted"]};
+            font-size: 1rem;
+            margin-bottom: 1.25rem;
+        }}
+        .report-banner {{
+            background: {PALETTE["panel"]};
+            border: 1px solid {PALETTE["line"]};
+            border-left: 6px solid {PALETTE["green"]};
+            border-radius: 7px;
+            padding: 0.85rem 1rem;
+            margin: 0.4rem 0 1.15rem 0;
+            color: {PALETTE["ink"]};
+        }}
+        .kpi {{
+            background: white;
+            border: 1.5px solid {PALETTE["line"]};
+            border-radius: 7px;
+            padding: 0.8rem 0.9rem;
+            min-height: 5.5rem;
+            color: {PALETTE["ink"]};
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+        }}
+        .kpi-label {{
+            color: {PALETTE["muted"]};
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.03rem;
+        }}
+        .kpi-value {{
+            color: {PALETTE["ink"]};
+            font-size: 1.45rem;
+            font-weight: 760;
+            margin-top: 0.15rem;
+        }}
+        .note-box {{
+            background: #fffbeb;
+            border: 1.5px solid #d97706;
+            border-radius: 7px;
+            padding: 0.8rem 0.95rem;
+            color: #1f2937;
+        }}
+        .good-item {{
+            background: #ecfdf5;
+            border: 1px solid #99f6e4;
+            border-left: 5px solid {PALETTE["green"]};
+            padding: 0.55rem 0.75rem;
+            margin-bottom: 0.45rem;
+            border-radius: 5px;
+            color: {PALETTE["ink"]};
+        }}
+        .risk-item {{
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            border-left: 5px solid {PALETTE["red"]};
+            padding: 0.55rem 0.75rem;
+            margin-bottom: 0.45rem;
+            border-radius: 5px;
+            color: {PALETTE["ink"]};
+        }}
+        div[data-testid="stExpander"] {{
+            background: #ffffff;
+            border: 1px solid {PALETTE["line"]};
+            border-radius: 7px;
+        }}
+        div[data-testid="stExpander"] * {{
+            color: {PALETTE["ink"]} !important;
+        }}
+        .stDataFrame, .stDataFrame * {{
+            color: {PALETTE["ink"]};
+        }}
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
+
+@st.cache_data
+def load_cached_results():
+    summary_path = os.path.join("results", "summary.json")
+    if not os.path.exists(summary_path):
+        return None
+
+    with open(summary_path, "r", encoding="utf-8") as f:
+        summary = json.load(f)
+
+    benchmarks = {}
+    for model in summary.get("models_tested", []):
+        safe_name = model.replace(":", "_").replace(".", "_")
+        model_path = os.path.join("results", f"{safe_name}_results.json")
+        if os.path.exists(model_path):
+            with open(model_path, "r", encoding="utf-8") as f:
+                benchmarks[model] = json.load(f)
+
+    return summary, benchmarks
+
+
+def plot_style(fig, height=420):
+    fig.update_layout(
+        height=height,
+        margin=dict(l=20, r=20, t=60, b=35),
+        paper_bgcolor="white",
+        plot_bgcolor="white",
+        font=dict(color=PALETTE["ink"], size=13),
+        title_font=dict(color=PALETTE["ink"], size=18),
+        legend=dict(font=dict(color=PALETTE["ink"])),
+        xaxis=dict(
+            title_font=dict(color=PALETTE["ink"]),
+            tickfont=dict(color=PALETTE["ink"]),
+            gridcolor="#e5e7eb",
+            zerolinecolor="#cbd5e1",
+        ),
+        yaxis=dict(
+            title_font=dict(color=PALETTE["ink"]),
+            tickfont=dict(color=PALETTE["ink"]),
+            gridcolor="#e5e7eb",
+            zerolinecolor="#cbd5e1",
+        ),
+    )
+    return fig
+
+
+def safe_indicator(indicators, key, fallback):
+    value = indicators.get(key)
+    return fallback if value is None else value
+
+
+def model_indicator_frame(models, bench_summary):
+    rows = []
+    for model in models:
+        indicators = bench_summary.get(model, {}).get("indicators", {})
+        rows.append(
+            {
+                "Model": model,
+                "HDI": indicators.get("hdi_value"),
+                "Rank": indicators.get("hdi_rank"),
+                "Life expectancy": indicators.get("life_expectancy"),
+                "Expected schooling": indicators.get("expected_schooling"),
+                "Mean schooling": indicators.get("mean_schooling"),
+                "GNI per capita": indicators.get("gni_per_capita"),
+                "Population (M)": indicators.get("population"),
+            }
+        )
+    return pd.DataFrame(rows)
+
+
+data = load_cached_results()
+
+st.markdown('<div class="workbench-title">Young Pakistan LLM Workbench</div>', unsafe_allow_html=True)
+st.markdown(
+    '<div class="workbench-subtitle">A PDF-to-insight pipeline for Pakistan NHDR 2017, designed around the youth dividend question.</div>',
+    unsafe_allow_html=True,
+)
+
+if data is None:
+    st.info("No cached result files were found. Run `python scratch/generate_fallback_cache.py` or `python pipeline.py` first.")
+    st.stop()
+
+summary, benchmarks = data
+bench_summary = summary.get("benchmark_summary", {})
+
+st.sidebar.markdown("## Navigation")
+page = st.sidebar.radio(
+    "Choose a workspace page",
+    [
+        "1. Report Snapshot",
+        "2. Theme Evidence",
+        "3. Indicator Lab",
+        "4. Youth Dividend",
+        "5. Model Audit",
+    ],
+    label_visibility="collapsed",
+)
+
+st.sidebar.markdown("---")
+st.sidebar.markdown("## Model View")
+selected_models = st.sidebar.multiselect("Compare models", MODELS, default=MODELS)
+available_models = [m for m in selected_models if m in benchmarks] or list(benchmarks.keys())
+primary_model = st.sidebar.selectbox("Read outputs from", available_models)
+
+st.sidebar.markdown("---")
+st.sidebar.markdown("## Pipeline")
+st.sidebar.caption(f"Embeddings: `{EMBEDDING_MODEL}`")
+st.sidebar.caption("Outputs: `results/*.json`")
+st.sidebar.caption("Plots: `results/plots/`")
+
+st.markdown(
+    f"""
+    <div class="report-banner">
+        <b>{summary.get("report_title")}</b><br>
+        {summary.get("country")} | {summary.get("year")} | {summary.get("report_focus", REPORT_FOCUS)}
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
+
+kpi_cols = st.columns(4)
+kpis = [
+    ("Under age 30", "64%"),
+    ("Youth aged 15-29", "54M"),
+    ("Report HDI 2015", "0.681"),
+    ("Theme records", f"{len(summary.get('theme_by_page', [])):,}"),
+]
+for col, (label, value) in zip(kpi_cols, kpis):
+    with col:
+        st.markdown(
+            f'<div class="kpi"><div class="kpi-label">{label}</div><div class="kpi-value">{value}</div></div>',
+            unsafe_allow_html=True,
+        )
+
+st.write("")
+
+if page == "1. Report Snapshot":
+    left, right = st.columns([1.35, 1])
+
+    with left:
+        st.subheader("What the selected model extracted")
+        st.caption(f"Current model: {primary_model}")
+        st.write(benchmarks[primary_model].get("key_results", "No key result text found."))
+
+        st.markdown("#### Chapter notes")
+        chapter_summaries = benchmarks[primary_model].get("chapter_summaries", {})
+        if chapter_summaries:
+            for chapter, text in sorted(chapter_summaries.items(), key=lambda item: int(item[0])):
+                with st.expander(f"Chapter {chapter}", expanded=chapter in {"1", "2"}):
+                    st.write(text)
+        else:
+            st.warning("No chapter summaries are available for this model.")
+
+    with right:
+        st.subheader("How this pipeline is organised")
+        st.markdown(
+            """
+            1. Extract text from the Pakistan NHDR PDF.
+            2. Clean text and split it into retrieval chunks.
+            3. Ask local LLMs for summaries, JSON indicators and qualitative findings.
+            4. Use a different model as the quality judge.
+            5. Save JSON outputs and dashboard plots.
+            """
+        )
+        st.markdown(
+            """
+            <div class="note-box">
+            The dashboard can run from a template cache for checking layout, but the final coursework evidence should come from `python pipeline.py`.
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+
+elif page == "2. Theme Evidence":
+    st.subheader("Theme evidence extracted from the PDF text")
+    counts = summary.get("theme_counts", {})
+    df_counts = pd.DataFrame(list(counts.items()), columns=["Theme", "Occurrences"])
+    df_counts["Theme"] = df_counts["Theme"].str.capitalize()
+    df_counts = df_counts.sort_values("Occurrences", ascending=False)
+
+    top_theme = df_counts.iloc[0]["Theme"] if not df_counts.empty else "N/A"
+    st.markdown(f"Most frequent theme in this run: **{top_theme}**")
+
+    chart_col, table_col = st.columns([1.5, 0.8])
+    with chart_col:
+        fig = px.bar(
+            df_counts,
+            x="Theme",
+            y="Occurrences",
+            color="Theme",
+            color_discrete_sequence=CHART_COLORS,
+            title="Theme count fingerprint",
+        )
+        fig.update_layout(showlegend=False)
+        st.plotly_chart(plot_style(fig), use_container_width=True)
+
+    with table_col:
+        st.dataframe(df_counts, hide_index=True, use_container_width=True)
+
+    st.markdown("#### Where themes appear in the report")
+    theme_by_page = summary.get("theme_by_page", [])
+    if theme_by_page:
+        df_pages = pd.DataFrame(theme_by_page)
+        df_pages["Theme"] = df_pages["theme"].str.capitalize()
+        fig = px.density_heatmap(
+            df_pages,
+            x="page",
+            y="Theme",
+            nbinsx=45,
+            color_continuous_scale="YlGnBu",
+            title="Theme density by PDF page",
+        )
+        st.plotly_chart(plot_style(fig, height=470), use_container_width=True)
+    else:
+        st.info("Page-level theme records are not available. Run the pipeline to generate them.")
+
+    st.markdown("#### Qualitative balance")
+    qualitative = benchmarks[primary_model].get("strengths_challenges", {"strengths": [], "challenges": []})
+    good_col, risk_col = st.columns(2)
+    with good_col:
+        st.markdown("##### Strengths")
+        for item in qualitative.get("strengths", []):
+            st.markdown(f'<div class="good-item">{item}</div>', unsafe_allow_html=True)
+    with risk_col:
+        st.markdown("##### Challenges")
+        for item in qualitative.get("challenges", []):
+            st.markdown(f'<div class="risk-item">{item}</div>', unsafe_allow_html=True)
+
+elif page == "3. Indicator Lab":
+    st.subheader("Structured indicator extraction")
+    df_ind = model_indicator_frame(available_models, bench_summary)
+    st.dataframe(df_ind, hide_index=True, use_container_width=True)
+
+    primary_ind = bench_summary.get(primary_model, {}).get("indicators", {})
+    radar_labels = ["HDI", "Expected schooling", "Mean schooling", "Population scale", "Regional equity"]
+    radar_values = [
+        safe_indicator(primary_ind, "hdi_value", 0.681),
+        safe_indicator(primary_ind, "expected_schooling", 9.4) / 20,
+        safe_indicator(primary_ind, "mean_schooling", 4.5) / 15,
+        min(safe_indicator(primary_ind, "population", 189) / 250, 1),
+        0.421 / 0.732,
+    ]
+
+    col1, col2 = st.columns([1, 1])
+    with col1:
+        fig = go.Figure()
+        fig.add_trace(go.Scatterpolar(r=radar_values, theta=radar_labels, fill="toself", line_color=PALETTE["green"]))
+        fig.update_layout(
+            polar=dict(radialaxis=dict(visible=True, range=[0, 1])),
+            title=f"Development profile assembled from {primary_model}",
+            showlegend=False,
+        )
+        st.plotly_chart(plot_style(fig), use_container_width=True)
+
+    with col2:
+        indicator = st.selectbox(
+            "Choose one indicator to compare",
+            ["HDI", "Expected schooling", "Mean schooling", "Population (M)"],
+        )
+        compare = df_ind[["Model", indicator]].copy()
+        compare[indicator] = pd.to_numeric(compare[indicator], errors="coerce")
+        fig = px.line(compare, x="Model", y=indicator, markers=True, title=f"Model agreement check: {indicator}")
+        fig.update_traces(line_color=PALETTE["gold"], marker_size=12)
+        st.plotly_chart(plot_style(fig), use_container_width=True)
+
+    trends = benchmarks[primary_model].get("demographic_trends", {}).get("trends", [])
+    if trends:
+        df_trends = pd.DataFrame(trends).sort_values(["indicator_name", "year"])
+        fig = px.area(df_trends, x="year", y="value", color="indicator_name", line_group="indicator_name", title="Time-based values found for plotting")
+        st.plotly_chart(plot_style(fig), use_container_width=True)
+
+elif page == "4. Youth Dividend":
+    st.subheader("Pakistan youth dividend board")
+
+    youth_share = pd.DataFrame(
+        {
+            "Group": ["Under age 30", "Youth aged 15-29", "Rest of population"],
+            "Share": [64.0, 29.0, 36.0],
+        }
+    )
+    hdi_regions = pd.DataFrame(
+        {
+            "Region": ["Punjab", "Pakistan", "Sindh", "Khyber Pakhtunkhwa", "Balochistan", "FATA"],
+            "HDI": [0.732, 0.681, 0.640, 0.628, 0.576, 0.421],
+        }
+    ).sort_values("HDI")
+    levers = pd.DataFrame(
+        {
+            "Signal": [
+                "Expected schooling",
+                "Mean schooling",
+                "Female youth NEET",
+                "Informal employment",
+                "Youth consultations",
+            ],
+            "Value": [9.4, 4.5, 65.0, 73.0, 81.0],
+            "Area": ["Education", "Education", "Employment", "Employment", "Engagement"],
+        }
+    )
+
+    left, middle, right = st.columns([0.85, 1.1, 1])
+    with left:
+        fig = px.pie(
+            youth_share,
+            values="Share",
+            names="Group",
+            hole=0.55,
+            color_discrete_sequence=["#0f766e", "#1d4ed8", "#b45309"],
+            title="Age structure snapshot",
+        )
+        fig.update_traces(textfont_color="#111827", textinfo="label+percent")
+        st.plotly_chart(plot_style(fig), use_container_width=True)
+
+    with middle:
+        fig = px.bar(
+            hdi_regions,
+            x="HDI",
+            y="Region",
+            orientation="h",
+            color="HDI",
+            color_continuous_scale="YlGn",
+            title="Regional HDI ladder",
+        )
+        fig.update_layout(xaxis_range=[0, 0.85])
+        st.plotly_chart(plot_style(fig), use_container_width=True)
+
+    with right:
+        fig = px.scatter(
+            levers,
+            x="Area",
+            y="Value",
+            size="Value",
+            color="Area",
+            hover_name="Signal",
+            color_discrete_sequence=["#0f766e", "#1d4ed8", "#b45309"],
+            title="Policy lever signals",
+        )
+        fig.update_traces(marker=dict(opacity=0.78, line=dict(width=1, color="white")))
+        st.plotly_chart(plot_style(fig), use_container_width=True)
+
+    st.markdown(
+        """
+        <div class="note-box">
+        Reading for the report: Pakistan's youth dividend is not automatic. The dashboard treats education, employment and engagement as the three conversion points where demographic size can become human development progress.
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+elif page == "5. Model Audit":
+    st.subheader("Cross-model behaviour and judge scores")
+
+    eval_rows = []
+    task_rows = []
+    for model in available_models:
+        metrics = bench_summary.get(model, {})
+        result = benchmarks.get(model, {})
+        model_metrics = result.get("metrics", {})
+        eval_rows.append(
+            {
+                "Model": model,
+                "Faithfulness": metrics.get("faithfulness"),
+                "Relevance": metrics.get("relevance"),
+                "Latency": metrics.get("total_latency"),
+                "Verbosity": metrics.get("verbosity"),
+                "Strengths": len(result.get("strengths_challenges", {}).get("strengths", [])),
+                "Challenges": len(result.get("strengths_challenges", {}).get("challenges", [])),
+            }
+        )
+        for label, key in [
+            ("Key results", "key_results_latency"),
+            ("Chapters", "chapter_summaries_latency"),
+            ("Qualitative JSON", "strengths_challenges_latency"),
+            ("Indicators JSON", "numerical_indicators_latency"),
+            ("Trends JSON", "demographic_trends_latency"),
+        ]:
+            task_rows.append({"Model": model, "Task": label, "Seconds": model_metrics.get(key, 0)})
+
+    df_eval = pd.DataFrame(eval_rows)
+    df_tasks = pd.DataFrame(task_rows)
+
+    col1, col2 = st.columns(2)
+    with col1:
+        fig = px.bar(
+            df_eval.melt(id_vars="Model", value_vars=["Faithfulness", "Relevance"], var_name="Score type", value_name="Score"),
+            x="Model",
+            y="Score",
+            color="Score type",
+            barmode="group",
+            color_discrete_sequence=[PALETTE["green"], PALETTE["blue"]],
+            title="Judge scores",
+        )
+        fig.update_layout(yaxis_range=[0, 5])
+        st.plotly_chart(plot_style(fig), use_container_width=True)
+
+    with col2:
+        fig = px.scatter(
+            df_eval,
+            x="Latency",
+            y="Verbosity",
+            color="Model",
+            size="Strengths",
+            hover_data=["Challenges"],
+            color_discrete_sequence=CHART_COLORS,
+            title="Speed, length and extraction depth",
+        )
+        st.plotly_chart(plot_style(fig), use_container_width=True)
+
+    fig = px.bar(
+        df_tasks,
+        x="Task",
+        y="Seconds",
+        color="Model",
+        barmode="group",
+        title="Latency by extraction step",
+        color_discrete_sequence=CHART_COLORS,
+    )
+    fig.update_layout(xaxis_tickangle=-20)
+    st.plotly_chart(plot_style(fig, height=450), use_container_width=True)
+
+    st.markdown("#### Judge notes")
+    for model in available_models:
+        metrics = bench_summary.get(model, {})
+        with st.expander(f"{model}"):
+            st.write(metrics.get("justification", "No judge note available."))

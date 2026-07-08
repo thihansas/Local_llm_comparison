@@ -1,0 +1,42 @@
+# Python caching
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Jupyter Notebook checkpoints
+.ipynb_checkpoints/
+*/.ipynb_checkpoints/
+
+# Environments
+.env
+.venv
+env/
+venv/
+ENV/
+
+# OS files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Project temp uploads
+scratch/temp_uploaded_report.pdf
+results/vector_db.json
+
+# Old sample/static plot leftovers that are not part of the Pakistan submission
+results/plots/hsei_social_exclusion*
+results/plots/model_latency_breakdown*
+results/plots/model_verbosity_comparison*
+results/plots/poverty_rates_by_group*
+results/plots/qualitative_extraction_depth*
+results/plots/roma_economic_disparity*
+results/plots/*/storytelling.md
+
+# IDE directories
+.vscode/
+.idea/

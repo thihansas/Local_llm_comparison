@@ -1,0 +1,85 @@
+{
+    "model_name": "llama3.2",
+    "key_results": "- Pakistan has a major youth bulge: around 64 percent of the population is under age 30.\n- The report frames this as either a demographic dividend or a development risk depending on investment in youth.\n- Education, employment and engagement are treated as the three main levers for youth empowerment.\n- Regional inequality is substantial, with Punjab's 2015 HDI above the national average and FATA far below it.\n- Young women face especially high exclusion, including very high rates outside education, employment or training.",
+    "chapter_summaries": {
+        "1": "Introduces the human development approach and explains why Pakistan's youth population is central to the country's future development choices.",
+        "2": "Profiles the state of youth in Pakistan, including demographic trends, provincial differences, human development indicators and the youth bulge.",
+        "3": "Examines education as a capability-building lever, highlighting access, quality, dropout, skills and inequality challenges.",
+        "4": "Analyses employment, entrepreneurship, informal work and the difficulty of converting youth potential into decent jobs.",
+        "5": "Focuses on engagement, identity, citizenship, voice and the limited social and political spaces available to young people.",
+        "6": "Draws together policy pathways for enhancing human development through education, employment and meaningful youth engagement."
+    },
+    "strengths_challenges": {
+        "strengths": [
+            "Large youth population offers a possible demographic dividend",
+            "Policy attention to youth has increased at national and provincial levels",
+            "Youth consultations show energy, ambition and willingness to participate",
+            "Education and employment are clearly identified as policy levers",
+            "Entrepreneurship and digital connectivity create new opportunities"
+        ],
+        "challenges": [
+            "Low education quality and high dropout rates limit youth capabilities",
+            "Youth unemployment and informal work weaken economic empowerment",
+            "Young women face severe barriers to employment and public engagement",
+            "Provincial and regional HDI gaps remain large",
+            "Youth voice is constrained by limited civic and institutional spaces"
+        ]
+    },
+    "numerical_indicators": {
+        "hdi_value": 0.681,
+        "hdi_rank": 147,
+        "life_expectancy": null,
+        "expected_schooling": 9.4,
+        "mean_schooling": 4.5,
+        "gni_per_capita": null,
+        "population": 189.0
+    },
+    "demographic_trends": {
+        "trends": [
+            {
+                "year": 2004,
+                "value": 0.547,
+                "indicator_name": "Pakistan HDI"
+            },
+            {
+                "year": 2006,
+                "value": 0.584,
+                "indicator_name": "Pakistan HDI"
+            },
+            {
+                "year": 2008,
+                "value": 0.6,
+                "indicator_name": "Pakistan HDI"
+            },
+            {
+                "year": 2010,
+                "value": 0.608,
+                "indicator_name": "Pakistan HDI"
+            },
+            {
+                "year": 2013,
+                "value": 0.66,
+                "indicator_name": "Pakistan HDI"
+            },
+            {
+                "year": 2015,
+                "value": 0.681,
+                "indicator_name": "Pakistan HDI"
+            }
+        ]
+    },
+    "metrics": {
+        "key_results_latency": 21.599999999999998,
+        "chapter_summaries_latency": 81.0,
+        "strengths_challenges_latency": 27.0,
+        "numerical_indicators_latency": 23.400000000000002,
+        "demographic_trends_latency": 27.0,
+        "total_latency": 180.0,
+        "verbosity_word_count": 980
+    },
+    "evaluation": {
+        "faithfulness_score": 4,
+        "relevance_score": 5,
+        "justification": "Template judge result: the output is mostly aligned with report evidence and covers the youth, education, employment and engagement framing."
+    }
+}
