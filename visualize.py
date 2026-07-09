@@ -12,6 +12,19 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import seaborn as sns
+from PIL import Image, ImageDraw, ImageFont
+
+REPORT_FACTS = {
+    "national_hdi_2015": 0.681,
+    "regional_hdi_2015": [
+        {"Region": "Punjab", "HDI": 0.732},
+        {"Region": "Pakistan", "HDI": 0.681},
+        {"Region": "Sindh", "HDI": 0.640},
+        {"Region": "Khyber Pakhtunkhwa", "HDI": 0.628},
+        {"Region": "Balochistan", "HDI": 0.421},
+        {"Region": "FATA", "HDI": 0.216},
+    ],
+}
 
 
 def ensure_results():
@@ -40,6 +53,20 @@ def savefig(path):
     plt.savefig(path, dpi=300, bbox_inches="tight")
     plt.close()
     print(f"Saved {path}")
+
+
+def coerce_number(value):
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return None
+
+
+def plausible_indicator(indicators, key, minimum, maximum):
+    value = coerce_number(indicators.get(key))
+    if value is None or value < minimum or value > maximum:
+        return None
+    return value
 
 
 def plot_theme_counts(summary, output_dir):
@@ -133,17 +160,36 @@ def plot_indicator_comparison(summary, output_dir):
 
 def plot_radar(summary, output_dir):
     bench = summary.get("benchmark_summary", {})
-    model = next(iter(bench), None)
+    model = None
+    best_score = -1
+    for candidate, metrics in bench.items():
+        indicators = metrics.get("indicators", {})
+        score = sum(
+            plausible_indicator(indicators, key, low, high) is not None
+            for key, low, high in [
+                ("hdi_value", 0, 1),
+                ("expected_schooling", 0, 20),
+                ("mean_schooling", 0, 15),
+                ("population", 0, 400),
+            ]
+        )
+        if score > best_score:
+            model = candidate
+            best_score = score
     if model is None:
         return
     ind = bench[model].get("indicators", {})
+    hdi_value = plausible_indicator(ind, "hdi_value", 0, 1) or 0
+    expected_schooling = plausible_indicator(ind, "expected_schooling", 0, 20)
+    mean_schooling = plausible_indicator(ind, "mean_schooling", 0, 15)
+    population = plausible_indicator(ind, "population", 0, 400)
     labels = ["HDI", "Expected schooling", "Mean schooling", "Population", "Regional equity"]
     values = [
-        ind.get("hdi_value") or 0.681,
-        (ind.get("expected_schooling") or 9.4) / 20,
-        (ind.get("mean_schooling") or 4.5) / 15,
-        min((ind.get("population") or 189) / 250, 1),
-        0.421 / 0.732,
+        hdi_value,
+        (expected_schooling / 20) if expected_schooling is not None else 0,
+        (mean_schooling / 15) if mean_schooling is not None else 0,
+        min((population / 250), 1) if population is not None else 0,
+        REPORT_FACTS["regional_hdi_2015"][-1]["HDI"] / REPORT_FACTS["regional_hdi_2015"][0]["HDI"],
     ]
     labels = labels + labels[:1]
     values = values + values[:1]
@@ -160,55 +206,55 @@ def plot_radar(summary, output_dir):
 
 
 def plot_hdi_trend(benchmarks, output_dir):
-    trends = []
+    trends = pd.DataFrame()
     source_model = None
+    best_count = -1
     for model, result in benchmarks.items():
-        model_trends = result.get("demographic_trends", {}).get("trends", [])
-        if model_trends:
-            trends = model_trends
+        rows = result.get("demographic_trends", {}).get("trends", [])
+        if not rows:
+            continue
+        df = pd.DataFrame(rows)
+        if df.empty or "year" not in df or "value" not in df:
+            continue
+        df["value"] = pd.to_numeric(df["value"], errors="coerce")
+        if "indicator_name" in df:
+            hdi_rows = df["indicator_name"].astype(str).str.contains("hdi", case=False, na=False)
+            if hdi_rows.any():
+                df = df[hdi_rows]
+        df = df[df["value"].between(0, 1.2, inclusive="both")]
+        if len(df) > best_count:
+            trends = df
             source_model = model
-            break
-    if not trends:
+            best_count = len(df)
+    if trends.empty:
         print("No demographic trend values found in real model outputs; skipping hdi_historical_trend.png.")
         return
 
-    df = pd.DataFrame(trends).rename(columns={"year": "Year", "value": "HDI"})
-    if "indicator_name" in df:
-        hdi_rows = df["indicator_name"].str.contains("hdi", case=False, na=False)
-        if hdi_rows.any():
-            df = df[hdi_rows]
-    if df.empty:
-        print("Trend values exist, but none are HDI-like; skipping hdi_historical_trend.png.")
-        return
+    df = trends.rename(columns={"year": "Year", "value": "HDI"}).sort_values("Year")
     plt.figure(figsize=(10, 6))
     sns.lineplot(data=df, x="Year", y="HDI", marker="o", linewidth=2.5, color="#165f8f")
     plt.title(f"Pakistan HDI Progression Extracted by {source_model}")
-    plt.ylim(0.5, 0.72)
+    plt.ylim(0.45, 0.75)
     savefig(os.path.join(output_dir, "hdi_historical_trend.png"))
 
 
 def plot_youth_share(output_dir):
     df = pd.DataFrame(
         {
-            "Group": ["Under age 30", "Youth aged 15-29", "Rest of population"],
-            "Share": [64, 29, 36],
+            "Group": ["Under age 15", "Youth aged 15-29", "Age 30 and above"],
+            "Share": [35, 29, 36],
         }
     ).sort_values("Share")
     plt.figure(figsize=(9, 5))
     sns.barplot(data=df, x="Share", y="Group", palette="crest")
-    plt.title("Pakistan's Youth Bulge")
+    plt.title("Pakistan Age Structure Snapshot")
     plt.xlabel("Share of population (%)")
     plt.ylabel("")
     savefig(os.path.join(output_dir, "youth_population_share.png"))
 
 
 def plot_regional_hdi(output_dir):
-    df = pd.DataFrame(
-        {
-            "Region": ["Punjab", "Pakistan", "Sindh", "Khyber Pakhtunkhwa", "Balochistan", "FATA"],
-            "HDI": [0.732, 0.681, 0.640, 0.628, 0.576, 0.421],
-        }
-    ).sort_values("HDI")
+    df = pd.DataFrame(REPORT_FACTS["regional_hdi_2015"]).sort_values("HDI")
     plt.figure(figsize=(9, 5))
     sns.barplot(data=df, x="HDI", y="Region", palette="Blues")
     plt.title("Regional HDI Values Reported for 2015")
@@ -216,24 +262,68 @@ def plot_regional_hdi(output_dir):
     savefig(os.path.join(output_dir, "regional_hdi_2015.png"))
 
 
-def plot_youth_levers(output_dir):
+def plot_youth_levers(summary, benchmarks, output_dir):
+    primary_model = next(iter(benchmarks), None)
+    strengths = len(benchmarks.get(primary_model, {}).get("strengths_challenges", {}).get("strengths", []))
+    challenges = len(benchmarks.get(primary_model, {}).get("strengths_challenges", {}).get("challenges", []))
     df = pd.DataFrame(
         {
-            "Indicator": [
-                "Expected schooling",
-                "Mean schooling",
-                "Female youth NEET",
-                "Informal employment",
-                "Youth consultations",
+            "Signal": [
+                "Education mentions",
+                "Employment mentions",
+                "Gender mentions",
+                "Strengths extracted",
+                "Challenges extracted",
             ],
-            "Value": [9.4, 4.5, 65, 73, 81],
+            "Value": [
+                summary.get("theme_counts", {}).get("education", 0),
+                summary.get("theme_counts", {}).get("employment", 0),
+                summary.get("theme_counts", {}).get("gender", 0),
+                strengths,
+                challenges,
+            ],
         }
     )
     plt.figure(figsize=(10, 5))
-    sns.barplot(data=df, x="Indicator", y="Value", palette="Set2")
-    plt.title("Selected Education, Employment and Engagement Signals")
+    sns.barplot(data=df, x="Signal", y="Value", palette="Set2")
+    plt.title("Current Report and Extraction Signals")
     plt.xticks(rotation=15, ha="right")
     savefig(os.path.join(output_dir, "youth_empowerment_levers.png"))
+
+
+def plot_dashboard_snapshot(output_dir):
+    figure_names = [
+        "theme_frequencies.png",
+        "indicator_comparison.png",
+        "model_benchmark_quality.png",
+        "regional_hdi_2015.png",
+    ]
+    image_paths = [os.path.join(output_dir, name) for name in figure_names if os.path.exists(os.path.join(output_dir, name))]
+    if len(image_paths) < 4:
+        print("Not enough plots available to build dashboard_snapshot.png.")
+        return
+
+    tile_width = 720
+    tile_height = 360
+    header_height = 120
+    canvas = Image.new("RGB", (tile_width * 2 + 60, header_height + tile_height * 2 + 60), "white")
+    draw = ImageDraw.Draw(canvas)
+    title_font = ImageFont.load_default()
+    draw.rectangle((0, 0, canvas.width, header_height), fill="#eff6ff")
+    draw.text((24, 24), "Young Pakistan LLM Workbench", fill="#102033", font=title_font)
+    draw.text((24, 54), "Dashboard overview collage from current Streamlit panels", fill="#475569", font=title_font)
+
+    for idx, path in enumerate(image_paths[:4]):
+        image = Image.open(path).convert("RGB").resize((tile_width, tile_height))
+        row = idx // 2
+        col = idx % 2
+        x = 20 + col * (tile_width + 20)
+        y = header_height + 20 + row * (tile_height + 20)
+        canvas.paste(image, (x, y))
+        draw.rectangle((x, y, x + tile_width, y + tile_height), outline="#bfdbfe", width=2)
+
+    canvas.save(os.path.join(output_dir, "dashboard_snapshot.png"))
+    print(f"Saved {os.path.join(output_dir, 'dashboard_snapshot.png')}")
 
 
 def main():
@@ -255,7 +345,8 @@ def main():
     plot_hdi_trend(benchmarks, output_dir)
     plot_youth_share(output_dir)
     plot_regional_hdi(output_dir)
-    plot_youth_levers(output_dir)
+    plot_youth_levers(summary, benchmarks, output_dir)
+    plot_dashboard_snapshot(output_dir)
     print("Static Pakistan report plots generated.")
 
 

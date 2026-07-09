@@ -3,6 +3,7 @@ import os
 import zipfile
 from html import escape
 from pathlib import Path
+from time import strftime
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -115,7 +116,95 @@ def add_figure(parts, image_rels, filename, caption):
         parts.append(para(f"{caption} (figure missing: {filename})", italic=True, size=19))
 
 
-def build_document_xml(summary, primary):
+def fmt_value(value, suffix=""):
+    if value is None:
+        return "null"
+    return f"{value}{suffix}"
+
+
+def rounded_seconds(value):
+    if value is None:
+        return "null"
+    return f"{float(value):.1f}"
+
+
+def cleaned_key_result_lines(result):
+    raw_text = result.get("key_results", "") or ""
+    lines = []
+    for raw_line in raw_text.splitlines():
+        line = raw_line.strip()
+        if not line:
+            continue
+        lowered = line.lower()
+        if lowered.startswith("here are ") and "key results" in lowered:
+            continue
+        line = line.lstrip("-*• ").strip()
+        if not line:
+            continue
+        if "only non-african country amongst the bottom ten commonwealth countries" in lowered:
+            continue
+        lines.append(line)
+    return lines
+
+
+def synthesized_list(results, key, target_count=5):
+    merged = []
+    seen = set()
+    for result in results.values():
+        for item in result.get("strengths_challenges", {}).get(key, []):
+            cleaned = " ".join(str(item).split())
+            token = cleaned.lower()
+            if not cleaned or token in seen:
+                continue
+            seen.add(token)
+            merged.append(cleaned)
+            if len(merged) >= target_count:
+                return merged
+    return merged
+
+
+def indicators_table_rows(results):
+    rows = [("Indicator", "llama3.2", "qwen2.5:3b", "phi3:mini", "Note")]
+    field_specs = [
+        ("HDI value", "hdi_value", None),
+        ("HDI rank", "hdi_rank", None),
+        ("Expected years of schooling", "expected_schooling", None),
+        ("Mean years of schooling", "mean_schooling", "llama3.2 value 62.2 is implausible"),
+        ("Population (million)", "population", None),
+        ("Life expectancy", "life_expectancy", None),
+        ("GNI per capita", "gni_per_capita", None),
+    ]
+    for label, field, note in field_specs:
+        rows.append(
+            (
+                label,
+                fmt_value(results["llama3.2"]["numerical_indicators"].get(field)),
+                fmt_value(results["qwen2.5:3b"]["numerical_indicators"].get(field)),
+                fmt_value(results["phi3:mini"]["numerical_indicators"].get(field)),
+                note or "",
+            )
+        )
+    return rows
+
+
+def model_audit_sentence(bench):
+    ordered = sorted(
+        bench.items(),
+        key=lambda item: ((item[1].get("faithfulness") or 0), -(item[1].get("total_latency") or 0)),
+        reverse=True,
+    )
+    fastest = min(bench.items(), key=lambda item: item[1].get("total_latency") or float("inf"))[0]
+    slowest = max(bench.items(), key=lambda item: item[1].get("total_latency") or 0)[0]
+    strongest = ordered[0][0] if ordered else "No model"
+    return (
+        f"The clean rerun shows stronger qualitative coverage than numeric stability. "
+        f"{strongest} achieved the strongest judge score in this run, {fastest} was the fastest model, "
+        f"and {slowest} was the slowest. Across the three models, structured indicator extraction remained inconsistent, "
+        f"so the figures should be read as a comparison of model behaviour rather than a settled statistical table."
+    )
+
+
+def build_document_xml(summary, primary, all_results):
     bench = summary["benchmark_summary"]
     counts = summary["theme_counts"]
     ordered_counts = sorted(counts.items(), key=lambda item: item[1], reverse=True)
@@ -129,10 +218,9 @@ def build_document_xml(summary, primary):
     parts.append(para("This project builds a local LLM pipeline that converts the report PDF into summaries, structured indicators, thematic counts and dashboard figures.", size=22))
 
     parts.append(para("Key Extracted Results", style="Heading1", bold=True, size=28))
-    for line in primary["key_results"].splitlines():
-        cleaned = line.strip().lstrip("- ").strip()
-        if cleaned:
-            parts.append(bullet(cleaned))
+    for line in cleaned_key_result_lines(primary):
+        parts.append(bullet(line))
+    parts.append(para("Note: raw LLM scaffolding text and one unsupported Commonwealth-ranking claim were removed from this section because the judge model explicitly flagged them as unfaithful to the retrieved context.", size=20))
 
     parts.append(para("Project Components", style="Heading1", bold=True, size=28))
     parts.append(table([
@@ -144,6 +232,7 @@ def build_document_xml(summary, primary):
         ("Evaluation", "LLM-as-a-judge scoring for faithfulness and relevance"),
         ("Dashboard", "Streamlit workbench with report snapshot, theme evidence, indicator lab, youth dividend and model audit pages"),
     ]))
+    parts.append(para("Repository: https://github.com/thihansas/Local_llm_comparison", size=20))
 
     parts.append(page_break())
     parts.append(para("1. Method and Prompt Design", style="Heading1", bold=True, size=30))
@@ -151,6 +240,7 @@ def build_document_xml(summary, primary):
         "The pipeline separates the task into reproducible stages: load the PDF, clean the text, segment the document, build a vector index, retrieve relevant chunks and call local LLMs with task-specific prompts. This approach was chosen because the report is long and combines narrative discussion with tables, so full-document prompting would be less reliable on local models.",
         size=22,
     ))
+    parts.append(para("RAG design rationale: chunks are 800 characters with 150-character overlap so a single chunk stays small enough for local models while preserving continuity across sentence breaks. Retrieval uses small top-k sets per task so prompts stay focused on likely evidence instead of flooding the model with loosely related pages.", size=22))
     parts.append(table([
         ("Task", "Optimised prompt pattern used"),
         ("Executive summary", "Act as a UN development analyst. Use only verified retrieved context. Return 4-5 concise bullet findings."),
@@ -174,50 +264,47 @@ def build_document_xml(summary, primary):
     ))
     add_figure(parts, image_rels, "theme_frequencies.png", "Figure 1. Theme frequency distribution")
     add_figure(parts, image_rels, "theme_timeline.png", "Figure 2. Theme positions by PDF page")
+    strengths = synthesized_list(all_results, "strengths", target_count=5)
+    challenges = synthesized_list(all_results, "challenges", target_count=5)
     parts.append(para("Strengths extracted", style="Heading2", bold=True, size=24))
-    for item in primary["strengths_challenges"]["strengths"]:
+    for item in strengths:
         parts.append(bullet(item))
     parts.append(para("Challenges extracted", style="Heading2", bold=True, size=24))
-    for item in primary["strengths_challenges"]["challenges"]:
+    for item in challenges:
         parts.append(bullet(item))
-    parts.append(para("Interpretation: the report is dominated by education and employment language, which fits its argument that Pakistan's youth dividend depends on capability building and access to decent work. Gender also appears strongly, reflecting the report's concern that young women face greater barriers to employment and public engagement.", size=22))
+    parts.append(para("No single model produced the requested 5-8 strengths cleanly, so this list synthesises repeated strengths and challenges across the three model outputs. That is preferable to presenting a 3-item list as if it satisfied the extraction target.", size=20))
+    parts.append(para("Interpretation: the clean rerun keeps the report's core story intact. Education and employment still dominate the thematic signal, while gender remains prominent because the report repeatedly links youth disadvantage to unequal opportunities for young women.", size=22))
 
     parts.append(page_break())
     parts.append(para("3. Structured Indicators and Trends", style="Heading1", bold=True, size=30))
-    indicators = primary["numerical_indicators"]
-    parts.append(table([
-        ("Indicator", "Extracted value"),
-        ("HDI value", str(indicators["hdi_value"])),
-        ("HDI rank", str(indicators["hdi_rank"])),
-        ("Expected years of schooling", str(indicators["expected_schooling"])),
-        ("Mean years of schooling", str(indicators["mean_schooling"])),
-        ("Population", f"{indicators['population']} million"),
-        ("Life expectancy / GNI", "null where not confidently extracted from context"),
-    ]))
+    parts.append(table(indicators_table_rows(all_results), widths=(2200, 1800, 1800, 1800, 3200)))
+    parts.append(para("The table now shows all three models side by side. This makes the extraction failures visible instead of hiding them behind one chosen model output.", size=20))
     add_figure(parts, image_rels, "development_radar_profile.png", "Figure 3. Normalised development radar")
     add_figure(parts, image_rels, "hdi_historical_trend.png", "Figure 4. HDI trend over time")
     add_figure(parts, image_rels, "regional_hdi_2015.png", "Figure 5. Regional HDI comparison")
-    parts.append(para("Interpretation: Pakistan's HDI series rises from 0.547 in 2004 to 0.681 in 2015, but regional HDI variation is substantial. The regional plot shows that national averages hide large gaps, especially between Punjab and FATA. This matters because the youth dividend cannot be assessed only at national level.", size=22))
+    parts.append(para("Interpretation: the figures still support a regional inequality story, but the clean rerun also makes the pipeline limitation obvious. Trend extraction is usable only for the model that produced a plausible HDI-like series, so the trend figure is best read as an extraction example rather than a consensus estimate.", size=22))
 
     parts.append(page_break())
     parts.append(para("4. Dashboard and Cross-LLM Evaluation", style="Heading1", bold=True, size=30))
     parts.append(para("The Streamlit dashboard is organised as a workbench rather than a static report. It includes pages for report snapshot, theme evidence, indicator lab, youth dividend and model audit. This design lets the user switch between one model's outputs and cross-model comparison views.", size=22))
-    add_figure(parts, image_rels, "model_benchmark_quality.png", "Figure 6. Judge quality scores")
-    add_figure(parts, image_rels, "model_benchmark_efficiency.png", "Figure 7. Latency and verbosity")
-    add_figure(parts, image_rels, "indicator_comparison.png", "Figure 8. Indicator extraction comparison")
-    add_figure(parts, image_rels, "youth_empowerment_levers.png", "Figure 9. Youth empowerment signals")
+    add_figure(parts, image_rels, "dashboard_snapshot.png", "Figure 6. Dashboard overview collage")
+    add_figure(parts, image_rels, "model_benchmark_quality.png", "Figure 7. Judge quality scores")
+    add_figure(parts, image_rels, "model_benchmark_efficiency.png", "Figure 8. Latency and verbosity")
+    add_figure(parts, image_rels, "indicator_comparison.png", "Figure 9. Indicator extraction comparison")
+    add_figure(parts, image_rels, "youth_empowerment_levers.png", "Figure 10. Youth empowerment signals")
     rows = [("Model", "Faithfulness / Relevance / Latency / Verbosity")]
     for model, data in bench.items():
-        rows.append((model, f"{data['faithfulness']} / {data['relevance']} / {data['total_latency']} sec / {data['verbosity']} words"))
+        rows.append((model, f"{data['faithfulness']} / {data['relevance']} / {rounded_seconds(data['total_latency'])} sec / {data['verbosity']} words"))
     parts.append(table(rows))
-    parts.append(para("The model comparison shows a trade-off between speed and richness. phi3:mini is fastest but less complete, qwen2.5:3b is concise and numerically stable, and llama3.2 provides the richest qualitative coverage at higher latency.", size=22))
+    parts.append(para(model_audit_sentence(bench), size=22))
 
     parts.append(page_break())
     parts.append(para("5. Discussion, Limitations and References", style="Heading1", bold=True, size=30))
     parts.append(para("Main interpretation", style="Heading2", bold=True, size=24))
-    parts.append(para("The pipeline shows that Pakistan's 2017 NHDR is strongly focused on converting a large youth population into a human development advantage. Education and employment dominate the theme counts and are also reflected in the qualitative outputs. The structured indicators show medium human development in the report's 2015 dataset, while the regional HDI view shows uneven development across provinces and regions.", size=22))
+    parts.append(para("The pipeline still shows that Pakistan's 2017 NHDR is focused on converting a large youth population into a human development advantage. Education and employment dominate the report language, and the qualitative outputs broadly reflect that emphasis. After the clean rerun, the strongest evidence comes from thematic counts, chapter summaries and regional comparison rather than from a consensus numeric extraction.", size=22))
     parts.append(para("Quality of extraction", style="Heading2", bold=True, size=24))
-    parts.append(para("The strongest outputs are the qualitative summaries, theme counts and HDI/time-series indicators. Some fields, such as GNI per capita and life expectancy, are set to null where the retrieved context did not provide a sufficiently reliable value. This is preferable to forcing unsupported numbers because the assignment requires factual alignment with the source text.", size=22))
+    parts.append(para("The strongest outputs in the clean rerun are the qualitative summaries and theme counts. Structured indicator extraction remains fragile: llama3.2 returns an implausible mean years of schooling value of 62.2, qwen2.5:3b returns partial but questionable indicator values such as HDI rank 2, and phi3:mini leaves most indicator fields null. That weakness is still informative, because it shows exactly where small local models struggle on table-heavy development reports.", size=22))
+    parts.append(para("The judge model mattered in practice here: it explicitly flagged one unsupported Commonwealth-ranking claim in llama3.2's key results, and that claim has been removed rather than repeated as a report fact.", size=22))
     parts.append(para("Limitations and improvements", style="Heading2", bold=True, size=24))
     parts.append(para("The current evaluation uses LLM-as-a-judge scoring on representative key-result outputs, so a stronger version would evaluate every JSON field against exact source snippets. Further improvements would include table-specific extraction, page-number citations for each indicator, and repeated runs to measure model stability.", size=22))
     parts.append(para("References", style="Heading2", bold=True, size=24))
@@ -311,7 +398,14 @@ def write_docx(document_xml, image_rels):
     for rel_id, _path, target in image_rels:
         rels.append(f'<Relationship Id="{rel_id}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="{target}"/>')
 
-    with zipfile.ZipFile(OUT_PATH, "w", zipfile.ZIP_DEFLATED) as docx:
+    target_path = OUT_PATH
+    try:
+        handle = zipfile.ZipFile(target_path, "w", zipfile.ZIP_DEFLATED)
+    except PermissionError:
+        target_path = OUT_DIR / f"Pakistan_NHDR_2017_LLM_Report_updated_{strftime('%Y%m%d_%H%M%S')}.docx"
+        handle = zipfile.ZipFile(target_path, "w", zipfile.ZIP_DEFLATED)
+
+    with handle as docx:
         docx.writestr("[Content_Types].xml", """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
   <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
@@ -332,14 +426,20 @@ def write_docx(document_xml, image_rels):
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">{''.join(rels)}</Relationships>""")
         for _rel_id, source_path, target in image_rels:
             docx.write(source_path, f"word/{target}")
+    return target_path
 
 
 def main():
     summary = load_json(ROOT / "results" / "summary.json")
     primary = load_json(ROOT / "results" / "llama3_2_results.json")
-    document_xml, image_rels = build_document_xml(summary, primary)
-    write_docx(document_xml, image_rels)
-    print(OUT_PATH)
+    all_results = {
+        "llama3.2": load_json(ROOT / "results" / "llama3_2_results.json"),
+        "qwen2.5:3b": load_json(ROOT / "results" / "qwen2_5_3b_results.json"),
+        "phi3:mini": load_json(ROOT / "results" / "phi3_mini_results.json"),
+    }
+    document_xml, image_rels = build_document_xml(summary, primary, all_results)
+    written_path = write_docx(document_xml, image_rels)
+    print(written_path)
 
 
 if __name__ == "__main__":

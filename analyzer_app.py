@@ -34,6 +34,19 @@ PALETTE = {
 }
 
 CHART_COLORS = ["#2563eb", "#38bdf8", "#0ea5e9", "#60a5fa", "#93c5fd", "#1e40af", "#0f766e"]
+REPORT_FACTS = {
+    "under_30_share": 64.0,
+    "youth_15_29_millions": 54.0,
+    "national_hdi_2015": 0.681,
+    "regional_hdi_2015": [
+        {"Region": "Punjab", "HDI": 0.732},
+        {"Region": "Pakistan", "HDI": 0.681},
+        {"Region": "Sindh", "HDI": 0.640},
+        {"Region": "Khyber Pakhtunkhwa", "HDI": 0.628},
+        {"Region": "Balochistan", "HDI": 0.421},
+        {"Region": "FATA", "HDI": 0.216},
+    ],
+}
 
 
 st.markdown(
@@ -230,6 +243,93 @@ def safe_indicator(indicators, key, fallback):
     return fallback if value is None else value
 
 
+def coerce_number(value):
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return None
+
+
+def plausible_indicator(indicators, key, minimum, maximum):
+    value = coerce_number(indicators.get(key))
+    if value is None or value < minimum or value > maximum:
+        return None
+    return value
+
+
+def cleaned_key_result_lines(result):
+    raw_text = result.get("key_results", "") or ""
+    lines = []
+    for raw_line in raw_text.splitlines():
+        line = raw_line.strip()
+        if not line:
+            continue
+        lowered = line.lower()
+        if lowered.startswith("here are ") and "key results" in lowered:
+            continue
+        line = line.lstrip("-*• ").strip()
+        if not line:
+            continue
+        if "only non-african country amongst the bottom ten commonwealth countries" in lowered:
+            continue
+        lines.append(line)
+    return lines
+
+
+def best_trend_frame(benchmarks, models):
+    best_model = None
+    best_df = pd.DataFrame()
+    best_count = -1
+    for model in models:
+        rows = benchmarks.get(model, {}).get("demographic_trends", {}).get("trends", [])
+        if not rows:
+            continue
+        df = pd.DataFrame(rows)
+        if df.empty or "year" not in df or "value" not in df:
+            continue
+        df["value"] = pd.to_numeric(df["value"], errors="coerce")
+        hdi_mask = df.get("indicator_name", pd.Series(dtype=str)).astype(str).str.contains("hdi", case=False, na=False)
+        if hdi_mask.any():
+            df = df[hdi_mask]
+        df = df[df["value"].between(0, 1.2, inclusive="both")]
+        if len(df) > best_count:
+            best_model = model
+            best_df = df.sort_values("year")
+            best_count = len(df)
+    return best_model, best_df
+
+
+def extraction_health_rows(models, benchmarks):
+    rows = []
+    for model in models:
+        result = benchmarks.get(model, {})
+        indicators = result.get("numerical_indicators", {})
+        plausible_count = sum(
+            plausible_indicator(indicators, key, low, high) is not None
+            for key, low, high in [
+                ("hdi_value", 0, 1),
+                ("expected_schooling", 0, 20),
+                ("mean_schooling", 0, 15),
+                ("population", 0, 400),
+            ]
+        )
+        trends = result.get("demographic_trends", {}).get("trends", [])
+        valid_trends = sum(
+            coerce_number(item.get("value")) is not None and 0 <= float(item.get("value")) <= 1.2
+            for item in trends
+        )
+        rows.append(
+            {
+                "Model": model,
+                "Indicator fields with plausible values": plausible_count,
+                "Valid HDI-like trend points": valid_trends,
+                "Strengths extracted": len(result.get("strengths_challenges", {}).get("strengths", [])),
+                "Challenges extracted": len(result.get("strengths_challenges", {}).get("challenges", [])),
+            }
+        )
+    return pd.DataFrame(rows)
+
+
 def model_indicator_frame(models, bench_summary):
     rows = []
     for model in models:
@@ -301,9 +401,9 @@ st.markdown(
 
 kpi_cols = st.columns(4)
 kpis = [
-    ("Under age 30", "64%"),
-    ("Youth aged 15-29", "54M"),
-    ("Report HDI 2015", "0.681"),
+    ("Under age 30", f"{REPORT_FACTS['under_30_share']:.0f}%"),
+    ("Youth aged 15-29", f"{REPORT_FACTS['youth_15_29_millions']:.0f}M"),
+    ("Report HDI 2015", f"{REPORT_FACTS['national_hdi_2015']:.3f}"),
     ("Theme records", f"{len(summary.get('theme_by_page', [])):,}"),
 ]
 for col, (label, value) in zip(kpi_cols, kpis):
@@ -321,7 +421,12 @@ if page == "1. Report Snapshot":
     with left:
         st.subheader("What the selected model extracted")
         st.caption(f"Current model: {primary_model}")
-        st.write(benchmarks[primary_model].get("key_results", "No key result text found."))
+        key_lines = cleaned_key_result_lines(benchmarks[primary_model])
+        if key_lines:
+            for line in key_lines:
+                st.markdown(f"- {line}")
+        else:
+            st.write("No cleaned key result text found.")
 
         st.markdown("#### Chapter notes")
         chapter_summaries = benchmarks[primary_model].get("chapter_summaries", {})
@@ -346,7 +451,7 @@ if page == "1. Report Snapshot":
         st.markdown(
             """
             <div class="note-box">
-            Outputs shown here are loaded from the project JSON files in `results/`, which are produced by the PDF processing and local LLM extraction pipeline.
+            Outputs shown here are loaded from the current JSON files in `results/`. Report-fact cards use stable Pakistan NHDR values, while model panels show the actual clean rerun outputs, including weak or inconsistent extractions.
             </div>
             """,
             unsafe_allow_html=True,
@@ -406,6 +511,7 @@ elif page == "2. Theme Evidence":
         st.markdown("##### Challenges")
         for item in qualitative.get("challenges", []):
             st.markdown(f'<div class="risk-item">{item}</div>', unsafe_allow_html=True)
+    st.caption("These lists are shown exactly as the selected model produced them in the latest rerun.")
 
 elif page == "3. Indicator Lab":
     st.subheader("Structured indicator extraction")
@@ -413,13 +519,27 @@ elif page == "3. Indicator Lab":
     st.dataframe(df_ind, hide_index=True, use_container_width=True)
 
     primary_ind = bench_summary.get(primary_model, {}).get("indicators", {})
+    radar_hdi = plausible_indicator(primary_ind, "hdi_value", 0, 1)
+    radar_expected = plausible_indicator(primary_ind, "expected_schooling", 0, 20)
+    radar_mean = plausible_indicator(primary_ind, "mean_schooling", 0, 15)
+    radar_population = plausible_indicator(primary_ind, "population", 0, 400)
     radar_labels = ["HDI", "Expected schooling", "Mean schooling", "Population scale", "Regional equity"]
     radar_values = [
-        safe_indicator(primary_ind, "hdi_value", 0.681),
-        safe_indicator(primary_ind, "expected_schooling", 9.4) / 20,
-        safe_indicator(primary_ind, "mean_schooling", 4.5) / 15,
-        min(safe_indicator(primary_ind, "population", 189) / 250, 1),
-        0.421 / 0.732,
+        radar_hdi or 0,
+        (radar_expected / 20) if radar_expected is not None else 0,
+        (radar_mean / 15) if radar_mean is not None else 0,
+        min((radar_population / 250), 1) if radar_population is not None else 0,
+        REPORT_FACTS["regional_hdi_2015"][-1]["HDI"] / REPORT_FACTS["regional_hdi_2015"][0]["HDI"],
+    ]
+    missing_fields = [
+        label
+        for label, value in [
+            ("HDI", radar_hdi),
+            ("Expected schooling", radar_expected),
+            ("Mean schooling", radar_mean),
+            ("Population", radar_population),
+        ]
+        if value is None
     ]
 
     col1, col2 = st.columns([1, 1])
@@ -432,6 +552,8 @@ elif page == "3. Indicator Lab":
             showlegend=False,
         )
         st.plotly_chart(plot_style(fig), use_container_width=True)
+        if missing_fields:
+            st.caption(f"Radar zeros mark missing or implausible extracted values for: {', '.join(missing_fields)}.")
 
     with col2:
         indicator = st.selectbox(
@@ -444,38 +566,50 @@ elif page == "3. Indicator Lab":
         fig.update_traces(line_color=PALETTE["sky"], marker_size=12, marker_color=PALETTE["blue"])
         st.plotly_chart(plot_style(fig), use_container_width=True)
 
-    trends = benchmarks[primary_model].get("demographic_trends", {}).get("trends", [])
-    if trends:
-        df_trends = pd.DataFrame(trends).sort_values(["indicator_name", "year"])
-        fig = px.area(df_trends, x="year", y="value", color="indicator_name", line_group="indicator_name", title="Time-based values found for plotting")
+    best_trend_model, df_trends = best_trend_frame(benchmarks, available_models)
+    if not df_trends.empty:
+        fig = px.area(
+            df_trends,
+            x="year",
+            y="value",
+            color="indicator_name",
+            line_group="indicator_name",
+            title=f"Most usable HDI-like trend series found: {best_trend_model}",
+        )
         st.plotly_chart(plot_style(fig), use_container_width=True)
+    else:
+        st.info("No plausible HDI-like trend series was extracted in the current results.")
+
+    st.markdown("#### Extraction health")
+    st.dataframe(extraction_health_rows(available_models, benchmarks), hide_index=True, use_container_width=True)
 
 elif page == "4. Youth Dividend":
     st.subheader("Pakistan youth dividend board")
 
     youth_share = pd.DataFrame(
         {
-            "Group": ["Under age 30", "Youth aged 15-29", "Rest of population"],
-            "Share": [64.0, 29.0, 36.0],
+            "Group": ["Under age 15", "Youth aged 15-29", "Age 30 and above"],
+            "Share": [35.0, 29.0, 36.0],
         }
     )
-    hdi_regions = pd.DataFrame(
-        {
-            "Region": ["Punjab", "Pakistan", "Sindh", "Khyber Pakhtunkhwa", "Balochistan", "FATA"],
-            "HDI": [0.732, 0.681, 0.640, 0.628, 0.576, 0.421],
-        }
-    ).sort_values("HDI")
-    levers = pd.DataFrame(
+    hdi_regions = pd.DataFrame(REPORT_FACTS["regional_hdi_2015"]).sort_values("HDI")
+    signals = pd.DataFrame(
         {
             "Signal": [
-                "Expected schooling",
-                "Mean schooling",
-                "Female youth NEET",
-                "Informal employment",
-                "Youth consultations",
+                "Education mentions",
+                "Employment mentions",
+                "Gender mentions",
+                "Strengths extracted",
+                "Challenges extracted",
             ],
-            "Value": [9.4, 4.5, 65.0, 73.0, 81.0],
-            "Area": ["Education", "Education", "Employment", "Employment", "Engagement"],
+            "Value": [
+                summary.get("theme_counts", {}).get("education", 0),
+                summary.get("theme_counts", {}).get("employment", 0),
+                summary.get("theme_counts", {}).get("gender", 0),
+                len(benchmarks[primary_model].get("strengths_challenges", {}).get("strengths", [])),
+                len(benchmarks[primary_model].get("strengths_challenges", {}).get("challenges", [])),
+            ],
+            "Source": ["PDF themes", "PDF themes", "PDF themes", primary_model, primary_model],
         }
     )
 
@@ -507,23 +641,21 @@ elif page == "4. Youth Dividend":
         st.plotly_chart(plot_style(fig), use_container_width=True)
 
     with right:
-        fig = px.scatter(
-            levers,
-            x="Area",
+        fig = px.bar(
+            signals,
+            x="Signal",
             y="Value",
-            size="Value",
-            color="Area",
-            hover_name="Signal",
+            color="Source",
             color_discrete_sequence=["#2563eb", "#38bdf8", "#93c5fd"],
-            title="Policy lever signals",
+            title="Current report and extraction signals",
         )
-        fig.update_traces(marker=dict(opacity=0.78, line=dict(width=1, color="white")))
+        fig.update_layout(xaxis_tickangle=-20)
         st.plotly_chart(plot_style(fig), use_container_width=True)
 
     st.markdown(
         """
         <div class="note-box">
-        Reading for the report: Pakistan's youth dividend is not automatic. The dashboard treats education, employment and engagement as the three conversion points where demographic size can become human development progress.
+        Reading for the report: Pakistan's youth dividend is still framed through education, employment and engagement, but the current model run is much stronger on narrative extraction than on stable numeric extraction.
         </div>
         """,
         unsafe_allow_html=True,
@@ -605,3 +737,4 @@ elif page == "5. Model Audit":
         metrics = bench_summary.get(model, {})
         with st.expander(f"{model}"):
             st.write(metrics.get("justification", "No judge note available."))
+    st.caption("Judge feedback is useful here because it explicitly caught unsupported claims in the raw model summaries.")
