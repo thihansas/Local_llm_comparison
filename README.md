@@ -1,8 +1,10 @@
 # Young Pakistan LLM Workbench
 
-This repository contains my Assignment 1 coding case study for the Pakistan National Human Development Report 2017, *Unleashing the Potential of a Young Pakistan*.
+This repository contains coding case study for the Pakistan National Human Development Report 2017, *Unleashing the Potential of a Young Pakistan*.
 
 The aim is to turn the PDF into structured data that can be inspected in a dashboard. The project uses local LLMs through Ollama for summarisation, JSON extraction and model comparison.
+
+Live dashboard: [Young Pakistan LLM Workbench](https://thihansas-local-llm-comparison-analyzer-app-fjaq4y.streamlit.app/)
 
 ## Main Idea
 
@@ -89,15 +91,5 @@ The Streamlit app is organised as a workbench:
 
 This gives the dashboard a Pakistan youth-development structure instead of copying the layout of the sample project.
 
-## Report Evidence
 
-The report can refer to:
 
-- prompt templates in `src/llm_client.py`;
-- judge prompt in `src/evaluator.py`;
-- structured outputs in `results/*.json`;
-- figures in `results/plots/`;
-- implementation notes in `pipeline.py`, `src/pdf_processor.py` and `src/vector_store.py`.
-
-Do not use `scratch/generate_fallback_cache.py` for submitted analysis. It creates a
-transparent demo cache only and does not represent real model comparison results.
